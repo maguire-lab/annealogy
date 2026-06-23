@@ -4,6 +4,7 @@ Evaluate primer scoring and coverage across viral genomes of a given taxon.
 """
 
 import json
+import logging
 import os
 import random
 import shutil
@@ -18,12 +19,15 @@ import click
 import pandas as pd
 from Bio import SeqIO
 
+logger = logging.getLogger("primersweep")
+
 
 def run_cmd(cmd: str, check: bool = True) -> subprocess.CompletedProcess:
+    logger.debug("Running command: %s", cmd)
     result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
     if check and result.returncode != 0:
-        click.echo(f"Error running: {cmd}", err=True)
-        click.echo(result.stderr, err=True)
+        logger.error("Error running: %s", cmd)
+        logger.error(result.stderr)
         sys.exit(1)
     return result
 
@@ -31,12 +35,12 @@ def run_cmd(cmd: str, check: bool = True) -> subprocess.CompletedProcess:
 def download_genomes(taxon_id: str,
                      updated_since: Optional[str],
                      all_genomes: bool,
-                     workdir: str) -> tuple[dict[str, tuple], str]:
+                     workdir: Path) -> tuple[dict[str, tuple], Path]:
     """
     Download genomes from a given `taxon_id` via ncbi-datasets into the workdir
 
     Optionally specify a minimum release date (to only look at newer genomes)
-    
+
     If all_genomes then download all genomes otherwise download 1000 (default)
 
     Returns (records_dict, fasta_dir).
@@ -46,7 +50,7 @@ def download_genomes(taxon_id: str,
     if updated_since:
         count_cmd += f" --released-after {updated_since}"
 
-    click.echo(f"Fetching genome list for taxon {taxon_id}...")
+    logger.info("Fetching genome list for taxon %s...", taxon_id)
     result = run_cmd(count_cmd, check=False)
 
     accessions: list[str] = []
@@ -65,20 +69,20 @@ def download_genomes(taxon_id: str,
             continue
 
     total = len(accessions)
-    click.echo(f"Found {total} genomes.")
+    logger.info("Found %d genomes.", total)
 
     if total == 0:
-        click.echo("No genomes found.", err=True)
+        logger.error("No genomes found.")
         sys.exit(1)
 
     if not all_genomes and total > 1000:
-        click.echo(f"Randomly subsampling 1000 genomes")
+        logger.info("Randomly subsampling 1000 genomes")
         accessions = random.sample(accessions, 1000)
 
     batch_size = 100
-    zip_path = os.path.join(workdir, "genomes.zip")
-    fasta_dir = os.path.join(workdir, "fasta")
-    os.makedirs(fasta_dir, exist_ok=True)
+    zip_path = workdir / "genomes.zip"
+    fasta_dir = workdir / "fasta"
+    fasta_dir.mkdir(parents=True, exist_ok=True)
 
     for i in range(0, len(accessions), batch_size):
         batch = accessions[i:i + batch_size]
@@ -87,18 +91,18 @@ def download_genomes(taxon_id: str,
             f"datasets download genome accession {acc_list} "
             f"--include genome --filename {zip_path} --no-progressbar"
         )
-        click.echo(f"Downloading batch {i // batch_size + 1}...")
+        logger.info("Downloading batch %d...", i // batch_size + 1)
         run_cmd(dl_cmd)
 
         with zipfile.ZipFile(zip_path, "r") as zf:
             for name in zf.namelist():
                 if name.endswith(".fna") or name.endswith(".fasta"):
                     zf.extract(name, fasta_dir)
-        os.remove(zip_path)
+        zip_path.unlink()
 
     all_records: dict[str, tuple] = {}
     for ext in ("*.fna", "*.fasta"):
-        for fasta_path in Path(fasta_dir).rglob(ext):
+        for fasta_path in fasta_dir.rglob(ext):
             for rec in SeqIO.parse(fasta_path, "fasta"):
                 acc = rec.id.split(".")[0]
                 all_records[rec.id] = (rec, dates.get(acc, ""))
@@ -106,7 +110,7 @@ def download_genomes(taxon_id: str,
     return all_records, fasta_dir
 
 
-def parse_primers(fasta_path: str) -> dict[str, dict[str, str]]:
+def parse_primers(fasta_path: Path) -> dict[str, dict[str, str]]:
     """Parse primer fasta. Returns dict: pair_id -> {fwd: seq, rev: seq, probe: seq}."""
     primers: dict[str, dict[str, str]] = {}
     for rec in SeqIO.parse(fasta_path, "fasta"):
@@ -162,9 +166,9 @@ def classify_mismatches(
     return "low"
 
 
-def build_blast_db(fasta_dir: str, db_path: str) -> None:
+def build_blast_db(fasta_dir: Path, db_path: Path) -> None:
     """Concatenate all genome fastas and build a BLAST nucleotide database."""
-    all_fasta = db_path + ".fna"
+    all_fasta = Path(f"{db_path}.fna")
     run_cmd(
         f"find {fasta_dir} \\( -name '*.fna' -o -name '*.fasta' \\) -print0 "
         f"| xargs -0 cat > {all_fasta}"
@@ -173,7 +177,7 @@ def build_blast_db(fasta_dir: str, db_path: str) -> None:
 
 
 def write_primer_queries(
-    primers: dict[str, dict[str, str]], query_fasta: str
+    primers: dict[str, dict[str, str]], query_fasta: Path
 ) -> dict[str, tuple[str, str]]:
     """Write all primers to a FASTA for BLAST. Returns query_id -> (pair_id, role)."""
     id_map: dict[str, tuple[str, str]] = {}
@@ -186,7 +190,7 @@ def write_primer_queries(
     return id_map
 
 
-def run_blastn(query_fasta: str, db_path: str, out_file: str) -> None:
+def run_blastn(query_fasta: Path, db_path: Path, out_file: Path) -> None:
     """Run blastn-short against the genome database, reporting aligned sequences."""
     threads = os.cpu_count() or 4
     cmd = (
@@ -229,7 +233,7 @@ def get_mismatch_positions(
 
 
 def parse_blast_output(
-    blast_out: str,
+    blast_out: Path,
     id_map: dict[str, tuple[str, str]],
     primers: dict[str, dict[str, str]],
     genome_ids: set[str],
@@ -384,7 +388,7 @@ def summarise_results(rows: list[dict]) -> pd.DataFrame:
 
 
 @click.command()
-@click.argument("primers_fasta", type=click.Path(exists=True))
+@click.argument("primers_fasta", type=click.Path(exists=True, path_type=Path))
 @click.argument("taxon_id")
 @click.option(
     "--updated-since", default=None,
@@ -395,39 +399,51 @@ def summarise_results(rows: list[dict]) -> pd.DataFrame:
     help="Download all genomes, skipping the 10% subsample limit.",
 )
 @click.option(
-    "--output", "-o", default="primersweep_results.tsv",
+    "--output", "-o", default="primersweep_results.tsv", type=click.Path(path_type=Path),
     help="Output TSV file path.",
 )
+@click.option(
+    "-v", "--verbose", is_flag=True, default=False,
+    help="Enable debug-level logging.",
+)
 def main(
-    primers_fasta: str,
+    primers_fasta: Path,
     taxon_id: str,
     updated_since: Optional[str],
     all_genomes: bool,
-    output: str,
+    output: Path,
+    verbose: bool,
 ) -> None:
     """Evaluate primer coverage and mismatch risk across viral genomes."""
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        datefmt="%H:%M:%S",
+        stream=sys.stderr,
+    )
+
     primers = parse_primers(primers_fasta)
     if not primers:
-        click.echo("No primers parsed from FASTA.", err=True)
+        logger.error("No primers parsed from FASTA.")
         sys.exit(1)
-    click.echo(f"Loaded {len(primers)} primer pair(s): {list(primers.keys())}")
+    logger.info("Loaded %d primer pair(s): %s", len(primers), list(primers.keys()))
 
-    tmpdir = tempfile.mkdtemp(prefix="primersweep_")
+    tmpdir = Path(tempfile.mkdtemp(prefix="primersweep_"))
     try:
         genome_records, fasta_dir = download_genomes(
             taxon_id, updated_since, all_genomes, tmpdir
         )
-        click.echo(f"Downloaded {len(genome_records)} genome sequences.")
+        logger.info("Downloaded %d genome sequences.", len(genome_records))
 
-        click.echo("Building BLAST database...")
-        db_path = os.path.join(tmpdir, "blastdb")
+        logger.info("Building BLAST database...")
+        db_path = tmpdir / "blastdb"
         build_blast_db(fasta_dir, db_path)
 
-        query_fasta = os.path.join(tmpdir, "primers.fasta")
+        query_fasta = tmpdir / "primers.fasta"
         id_map = write_primer_queries(primers, query_fasta)
 
-        blast_out = os.path.join(tmpdir, "blast_hits.tsv")
-        click.echo(f"Running blastn against {len(genome_records)} genomes...")
+        blast_out = tmpdir / "blast_hits.tsv"
+        logger.info("Running blastn against %d genomes...", len(genome_records))
         run_blastn(query_fasta, db_path, blast_out)
 
         genome_dates = {gid: date for gid, (_, date) in genome_records.items()}
@@ -439,7 +455,7 @@ def main(
 
     df = summarise_results(rows)
     df.to_csv(output, sep="\t", index=False)
-    click.echo(f"\nFull results written to {output}")
+    logger.info("Full results written to %s", output)
 
 
 if __name__ == "__main__":
