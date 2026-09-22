@@ -1,19 +1,33 @@
 [workspace]
-authors = ["Finlay Maguire <finlaymaguire@gmail.com>"]
+authors = ["Finlay Maguire <finlaymaguire@pm.me>"]
 channels = ["conda-forge", "bioconda"]
 name = "primersweep"
 platforms = ["linux-64"]
 version = "0.1.0"
 
 [tasks]
-primersweep = "python primersweep.py"
+# mashtree lives in its own environment (its perl deps pin zlib <1.3, which
+# conflicts with python 3.14); primersweep finds it via $MASHTREE.
+primersweep = { cmd = "python primersweep.py", env = { MASHTREE = "$PIXI_PROJECT_ROOT/.pixi/envs/tree/bin/mashtree" }, depends-on = [{ task = "install-tree", environment = "tree" }] }
+test = { cmd = "pytest", env = { MASHTREE = "$PIXI_PROJECT_ROOT/.pixi/envs/tree/bin/mashtree" }, depends-on = [{ task = "install-tree", environment = "tree" }] }
 
 [dependencies]
 python = ">=3.14.5,<3.15"
 ncbi-datasets-cli = ">=18.28.0,<19"
 biopython = ">=1.87,<2"
 pandas = ">=3.0.3,<4"
-blast = ">=2.17.0,<3"
+pytest = ">=9.1.1,<10"
+bowtie2 = ">=2.5.5,<3"
+matplotlib = ">=3.11.2,<4"
 
 [pypi-dependencies]
 click = ">=8.4.1, <9"
+
+[feature.tree.dependencies]
+mashtree = ">=1.4.6,<2"
+
+[feature.tree.tasks]
+install-tree = "mashtree --version"
+
+[environments]
+tree = { features = ["tree"], no-default-feature = true }
