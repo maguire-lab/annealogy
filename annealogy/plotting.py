@@ -165,7 +165,7 @@ def plot_temporal(df: pd.DataFrame, prefix: Path, *, min_n: int) -> list[Path]:
         ax.set_ylim(0, 100)
         ax.set_ylabel("% of amplifying genomes", color=INK_SECONDARY, fontsize=9)
         _title(ax, f"High-risk binding by oligo (years with n >= {min_n})")
-        ax.legend(loc="upper left", fontsize=8, frameon=False,
+        ax.legend(loc="best", fontsize=8, frameon=False,
                   labelcolor=INK_SECONDARY, handlelength=1.5)
 
         for ax in axes[1]:
