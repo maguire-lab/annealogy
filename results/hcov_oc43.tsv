@@ -1,0 +1,232 @@
+pair_id	genome_id	accession	subtype	date	collection_date	amplicon_start	amplicon_end	amplicon_strand	amplicon_size	amplicon_too_large	fwd_mismatches	fwd_risk	rev_mismatches	rev_risk	probe_mismatches	probe_risk	overall_risk	covered
+OC43_N	PZ797553.1	PZ797553.1		2026-08-19	2021	8077.0	8152.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PZ726265.1	PZ726265.1		2026-08-08	2024-09	29570.0	29645.0	-	76.0	False	1.0	low	0.0	low	0.0	low	low	True
+OC43_N	PZ024100.1			2026-05-17	2025					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987499.1			2026-02-18	2025-02-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987497.1			2026-02-18	2025-02-10					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987492.1			2026-02-18	2025-02-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987485.1			2026-02-18	2025-01-22					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987482.1			2026-02-18	2025-01-17					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987464.1			2026-02-18	2024-10-25					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987463.1			2026-02-18	2024-09-24					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987445.1			2026-02-18	2024-01-28					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987440.1			2026-02-18	2024-01-19					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987439.1			2026-02-18	2024-01-16					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987438.1			2026-02-18	2024-01-14					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987430.1			2026-02-18	2024-09-18					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987427.1			2026-02-18	2024-03-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987418.1			2026-02-18	2024-01-26					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX987412.1			2026-02-18	2024-01-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PX731658.1	PX731658.1		2026-01-10	2023	29600.0	29675.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PX289992.1	PX289992.1		2025-09-24	2024-12-04	29536.0	29611.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV855237.1			2025-07-07	2022					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PV717801.1	PV717801.1		2025-06-02	2025-02-14	29591.0	29666.0	-	76.0	False	1.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV685483.1	PV685483.1		2025-06-07	2024-04-07	29411.0	29486.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471802.1	PV471802.1		2025-12-03	2018-09-30	29448.0	29523.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471794.1	PV471794.1		2025-12-03	2018-09-09	29432.0	29507.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471784.1	PV471784.1		2025-12-03	2017-10-02	29557.0	29632.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471765.1	PV471765.1		2025-12-03	2022-10-12	29405.0	29480.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471759.1	PV471759.1		2025-12-03	2022-10-10	29568.0	29643.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471736.1	PV471736.1		2025-12-03	2022-09-11	29425.0	29500.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471716.1	PV471716.1		2025-12-03	2022-07-28	29443.0	29518.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471705.1	PV471705.1		2025-12-03	2022-06-27	29540.0	29615.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471704.1	PV471704.1		2025-12-03	2022-06-26	29566.0	29641.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471703.1	PV471703.1		2025-12-03	2022-06-09	29564.0	29639.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471686.1	PV471686.1		2025-12-03	2021-12-27	29521.0	29596.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471661.1	PV471661.1		2025-12-03	2021-03-23	29568.0	29643.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471652.1	PV471652.1		2025-12-03	2021-02-05	29430.0	29505.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471651.1	PV471651.1		2025-12-03	2021-02-04	29427.0	29502.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PV471632.1	PV471632.1		2025-12-03	2020-02-11	29426.0	29501.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ871983.1			2025-12-11	2021-07-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ871965.1			2025-12-11	2020-09-18					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ871964.1			2025-12-11	2023-09-17					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ871952.1			2025-12-11	2022-09-29					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ871950.1			2025-12-11	2022-08-18					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ871934.1			2025-12-11	2021-11-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ871929.1			2025-12-11	2021-08-15					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ871928.1			2025-12-11	2020-09-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ871920.1			2025-12-11	2020-08-25					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	PQ660000.1	PQ660000.1		2024-12-11	[2023 TO 2024]	333.0	408.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ659998.1	PQ659998.1		2024-12-11	[2023 TO 2024]	333.0	408.0	-	76.0	False	1.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630172.1	PQ630172.1		2024-12-11	2016-12-21	29347.0	29422.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630151.1	PQ630151.1		2024-12-11	2017-02-16	29314.0	29389.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630137.1	PQ630137.1		2024-12-11	2017-03-14	29347.0	29422.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630122.1	PQ630122.1		2024-12-11	2017-02-12	29347.0	29422.0	-	76.0	False	1.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630111.1	PQ630111.1		2024-12-11	2018-02-01	29347.0	29422.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630091.1	PQ630091.1		2024-12-11	2018-10-01	29347.0	29422.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630090.1	PQ630090.1		2024-12-11	2018-12-01	29356.0	29431.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	PQ630088.1	PQ630088.1		2024-12-11	2018-01-13	29347.0	29422.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	PQ630086.1	PQ630086.1		2024-12-11	2018-01-15	29353.0	29428.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630085.1	PQ630085.1		2024-12-11	2018-01-15	29347.0	29422.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630075.1	PQ630075.1		2024-12-11	2018-01-22	27270.0	27345.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630040.1	PQ630040.1		2024-12-11	2018-05-18	29347.0	29422.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630024.1	PQ630024.1		2024-12-11	2021-09-12	29347.0	29422.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630021.1	PQ630021.1		2024-12-11	2021-12-14	29353.0	29428.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630006.1	PQ630006.1		2024-12-11	2023-01-30	29353.0	29428.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ630000.1	PQ630000.1		2024-12-11	2023-02-13	29353.0	29428.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ629999.1	PQ629999.1		2024-12-11	2023-05-17	29350.0	29425.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ505905.1	PQ505905.1		2026-02-01	2021	29385.0	29460.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ505904.1	PQ505904.1		2026-02-01	2022	29385.0	29460.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	PQ187637.1	PQ187637.1		2024-09-13	2018-05-29	29592.0	29667.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	OZ373527.1	OZ373527.1		2025-12-02	2024-04-02	29625.0	29700.0	-	76.0	False	1.0	low	0.0	low	0.0	low	low	True
+OC43_N	OR759424.1			2023-11-08	2020-07-22					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	ON554093.1	ON554093.1		2023-02-21	2019	29596.0	29671.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON554086.1	ON554086.1		2023-02-21	2019	29583.0	29658.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON554084.1	ON554084.1		2023-02-21	2019	29552.0	29627.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON554082.1	ON554082.1		2023-02-21	2019	29585.0	29660.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON554080.1	ON554080.1		2023-02-21	2019	29587.0	29662.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON554061.1	ON554061.1		2023-02-21	2018	29583.0	29658.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON554059.1	ON554059.1		2023-02-21	2018	29565.0	29640.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON554046.1	ON554046.1		2023-02-21	2017	29610.0	29685.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON554024.1	ON554024.1		2023-02-21	2016	29568.0	29643.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	ON376724.1	ON376724.1		2022-07-19	2021-03	29615.0	29690.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	OM386796.1	OM386796.1		2022-12-14	2021-11-23	29591.0	29666.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	OM386795.1	OM386795.1		2022-12-14	2021-12-09	29591.0	29666.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	OK500302.1	OK500302.1		2021-10-31	2019-12-19	29569.0	29644.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	OK391229.1	OK391229.1		2022-04-16	2019-07-30	29552.0	29627.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	OK391225.1	OK391225.1		2022-04-16	2019-02-24	29568.0	29643.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	MW411433.1	MW411433.1		2022-05-22	2020-06-04	29591.0	29666.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	MT387158.1			2022-05-29	2017					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	MT118678.1	MT118678.1		2021-02-03	2018	29594.0	29669.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	MT118667.1	MT118667.1		2021-02-03	2017	29594.0	29669.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	MT083374.1			2022-05-29	2018-04-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	MT064072.1			2022-05-29	2018-08-18					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	MN630547.1			2020-06-21	2016-06-22					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	MN630546.1			2020-06-21	2016-06-14					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	MN488610.1	MN488610.1		2020-10-12	2006-03-01	452.0	527.0	-	76.0	False	1.0	low	0.0	low	0.0	low	low	True
+OC43_N	MN306053.1	MN306053.1		2019-08-25	2019	29685.0	29760.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	MK303621.1	MK303621.1		2019-03-30	2013-02-15	29561.0	29636.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	LC823190.1	LC823190.1		2024-06-28	2021	29583.0	29658.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	LC506948.1			2019-10-29	2017-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506928.1			2019-10-29	2017-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506926.1			2019-10-29	2017-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506911.1			2019-10-29	2015-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506866.1			2019-10-29	2015-01					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506865.1			2019-10-29	2015-01					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506864.1			2019-10-29	2015-01					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506852.1			2019-10-29	2015-01					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506831.1			2019-10-29	2014-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506822.1			2019-10-29	2013-03					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506819.1			2019-10-29	2013-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506818.1			2019-10-29	2013-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506812.1			2019-10-29	2012-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506811.1			2019-10-29	2012-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506810.1			2019-10-29	2012-11					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506809.1			2019-10-29	2012-04					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506804.1			2019-10-29	2012-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506802.1			2019-10-29	2012-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC506755.1			2019-10-29	2009-01					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC331088.1			2017-10-20	2016-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC331083.1			2017-10-20	2016-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC331080.1			2017-10-20	2016-04					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC331075.1			2017-10-20	2015-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC331068.1			2017-10-20	2015-01					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	LC315649.2	LC315649.2		2017-08-09	2016	29606.0	29681.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KY967361.1	KY967361.1		2017-04-29	2015	29556.0	29631.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KY554975.1	KY554975.1		2017-04-09	2016	29582.0	29657.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KY369905.1	KY369905.1		2017-01-16	2016	29575.0	29650.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KX538977.1	KX538977.1		2017-02-18	2012-09-10	29585.0	29660.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KX538971.1	KX538971.1		2017-02-18	2012-06-25	29585.0	29660.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KX447783.1			2017-04-03						False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KX447782.1			2017-04-03						False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KU745579.1	KU745579.1		2019-02-28	2014	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KU745575.1	KU745575.1		2019-02-28	2015-06	504.0	579.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KU745574.1	KU745574.1		2019-02-28	2015-06	504.0	579.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KU745570.1	KU745570.1		2019-02-28	2014-04	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KU745557.1			2019-02-28	2015-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KU745551.1			2019-02-28	2014-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KU745539.1			2019-02-28	2014-04					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KU745536.1			2019-02-28	2014-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KU745535.1			2019-02-28	2014-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KU131570.1	KU131570.1		2016-02-27	2011-08-20	29598.0	29673.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KR055636.1			2016-03-05	2012					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KR055632.1			2016-03-05	2012					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KR055630.1			2016-03-05	2012					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KR055625.1			2016-03-05	2012					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KR055622.1			2016-03-05	2012					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KR055619.1	KR055619.1		2016-03-05	2012	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KR055613.1	KR055613.1		2016-03-05	2012	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KR055578.1			2016-03-05	2012					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KP128911.1	KP128911.1		2015-03-07	2010-09	282.0	357.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KM676131.1			2015-01-20	2014-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KM676128.1			2015-01-20	2014-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KM676123.1			2015-01-20	2014-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KM676095.1			2015-01-20	2014-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KM077110.1			2015-07-01						False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KJ768627.1			2014-07-28	2012-02-19					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF963231.1			2015-06-05	2001-02-07					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF963226.1			2015-06-05	2011-11-20					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF963224.1			2015-06-05	2009-11-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF963219.1			2015-06-05	2004-02-20					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF963216.1			2015-06-05	2002-03-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF963211.1	KF963211.1		2015-06-05	2012-03-30	504.0	579.0	-	76.0	False	1.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF963205.1	KF963205.1		2015-06-05	2006-04-12	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF963203.1	KF963203.1		2015-06-05	2004-02-20	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF963197.1	KF963197.1		2015-06-05	1967	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF923915.1	KF923915.1		2015-08-31	2007-06	29582.0	29657.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF923905.1	KF923905.1		2015-08-31	2005-06	29591.0	29666.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572929.1			2015-02-06	2007-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572918.1			2015-02-06	2007-03					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572915.1			2015-02-06	2007-04					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572910.1			2015-02-06	2012-03					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572885.1			2015-02-06	2008-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572869.1			2015-08-31	2009-08					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572859.1			2015-02-06	2007-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572855.1			2015-02-06	2007-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572839.1			2015-02-06	2010-07					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572813.1			2015-02-06	2012-03					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572802.1	KF572802.1		2015-08-31	2010-03	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572800.1	KF572800.1		2015-02-06	2009-10	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572793.1	KF572793.1		2015-08-31	2008-11	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572791.1	KF572791.1		2015-08-31	2005-09	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572779.1	KF572779.1		2015-02-06	2007-06	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572763.1	KF572763.1		2015-02-06	2007-03	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572762.1	KF572762.1		2015-02-06	2007-03	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572757.1	KF572757.1		2015-02-06	2012-06	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572747.1	KF572747.1		2015-02-06	2011-12	504.0	579.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KF572745.1	KF572745.1		2015-02-06	2010-06	504.0	579.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KF572741.1	KF572741.1		2015-02-06	2010-03	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572740.1	KF572740.1		2015-02-06	2010-03	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572730.1	KF572730.1		2015-08-31	2012-06	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572727.1	KF572727.1		2015-02-06	2012-05	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572726.1	KF572726.1		2015-02-06	2012-05	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572723.1	KF572723.1		2015-02-06	2008-12	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572716.1	KF572716.1		2015-02-06	2010-09	504.0	579.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF572700.1			2015-08-31	2009-03					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572694.1			2015-08-31	2007-07					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572670.1			2015-08-31	2012-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572666.1			2015-08-31	2012-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572652.1			2015-08-31	2009-08					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572636.1			2015-08-31	2008-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572634.1			2015-08-31	2008-11					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572628.1			2015-08-31	2010-05					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF572627.1			2015-08-31	2007-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF530093.1	KF530093.1		2013-10-07	1983-02-24	29477.0	29552.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KF530088.1	KF530088.1		2013-10-07	1990-01-23	29572.0	29647.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF530079.1	KF530079.1		2013-10-07	1991-03-14	29575.0	29650.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF530077.1	KF530077.1		2013-10-07	1987-03-12	29571.0	29646.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KF530065.1	KF530065.1		2013-10-07	1990-01-17	29571.0	29646.0	-	76.0	False	0.0	low	0.0	low	1.0	high	high	False
+OC43_N	KF524859.1	KF524859.1		2014-01-14	2010	217.0	292.0	-	76.0	False	1.0	high	0.0	low	0.0	low	high	False
+OC43_N	KF524858.1	KF524858.1		2014-01-14	2010	212.0	287.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF524855.1	KF524855.1		2014-01-14	2010	219.0	294.0	-	76.0	False	0.0	low	0.0	low	0.0	low	low	True
+OC43_N	KF524846.1			2014-01-14	2010					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF512660.1			2013-11-24	2011-10					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF512646.1			2013-11-24	2011-08					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF512631.1			2013-11-24	2011-06					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF512626.1			2013-11-24	2011-04					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	KF512616.1			2013-11-24	2011-01					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	JX513267.1			2013-08-31	2010-03-18					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	JX513266.1			2013-08-31	2010-02-18					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	JX513264.1			2013-08-31	2010-02-11					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	JX513258.1			2013-08-31	2009-11-19					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	JX513233.1			2013-08-31	2010-01-14					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	JX513227.1			2013-08-31	2009-11-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	JQ732185.1			2012-05-27	2004-08-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	HM130797.1			2010-10-13	2009-02-16					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	HM130778.1			2010-10-13	2007-06-12					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	HM130765.1			2010-10-13	2006-03-24					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	FJ647066.1			2010-01-31	2007-03					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	FJ647063.1			2010-01-31	2007-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	FJ647050.1			2010-01-31	2005-04					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	FJ647045.1			2010-01-31	2005-02					False		no_match		no_match		no_match	not_assessable	False
+OC43_N	FJ647039.1			2010-01-31	2004-02					False		no_match		no_match		no_match	not_assessable	False

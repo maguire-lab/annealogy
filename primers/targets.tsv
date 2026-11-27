@@ -1,0 +1,16 @@
+fasta	taxon_id	virus	assays
+flu_a.fasta	11320	Influenza A virus	FluA_M,FluA_H1pdm_CDC,FluA_H1pdm_169,FluA_H3_CDC,FluA_H3_revised,FluA_H3_266,FluA_H3_666,FluA_H3h_1070,FluA_N2h_1150
+flu_b.fasta	11520	Influenza B virus	FluB_M
+rsv_a.fasta	208893	Human respiratory syncytial virus A	RSVA_N
+rsv_b.fasta	208895	Human respiratory syncytial virus B	RSVB_N
+hmpv.fasta	162145	Human metapneumovirus	hMPV_N
+piv1.fasta	12730	Human respirovirus 1	PIV1_HN
+piv2.fasta	2560525	Human orthorubulavirus 2	PIV2_HN
+piv3.fasta	11216	Human respirovirus 3	PIV3_HN
+piv4.fasta	2560526	Human orthorubulavirus 4	PIV4_HN
+adv.fasta	10509	Mastadenovirus (human host)	AdV_hexon
+entero.fasta	12059	Enterovirus incl. rhinoviruses (human host)	RhEV_Rh1,RhEV_Rh4,RhEV_EV2
+hcov_oc43.fasta	31631	Human coronavirus OC43	OC43_N
+hcov_229e.fasta	11137	Human coronavirus 229E	229E
+hcov_nl63.fasta	277944	Human coronavirus NL63	NL63_set1,NL63_set2
+hcov_hku1.fasta	290028	Human coronavirus HKU1	HKU1

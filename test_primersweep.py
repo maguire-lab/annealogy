@@ -11,9 +11,15 @@ import pandas as pd
 import pytest
 from click.testing import CliRunner
 
-import primersweep as ps
+from primersweep import align, cli, download, locus, scoring, summary, utils
+from primersweep import primers as prm
 
 HERE = Path(__file__).parent
+
+SCORE_MIN = "L,-0.6,-1.5"
+DOWNLOAD_OPTS = dict(host="human", seed=None, subsample_threshold=1000,
+                     subsample_fraction=0.1, batch_size=5000)
+SUBSAMPLE_OPTS = dict(threshold=1000, fraction=0.1)
 
 
 # --------------------------------------------------------------------------- #
@@ -21,24 +27,24 @@ HERE = Path(__file__).parent
 # --------------------------------------------------------------------------- #
 
 def test_run_cmd_success():
-    result = ps.run_cmd(["printf", "hello"])
+    result = utils.run_cmd(["printf", "hello"])
     assert result.returncode == 0
     assert result.stdout == "hello"
 
 
 def test_run_cmd_failure_exits():
     with pytest.raises(SystemExit):
-        ps.run_cmd(["false"])
+        utils.run_cmd(["false"])
 
 
 def test_run_cmd_no_check_returns_nonzero():
-    result = ps.run_cmd(["false"], check=False)
+    result = utils.run_cmd(["false"], check=False)
     assert result.returncode != 0
 
 
 def test_run_cmd_does_not_use_shell():
     # arguments are passed verbatim, not interpreted by a shell
-    result = ps.run_cmd(["printf", "%s", "$(echo pwned); x"])
+    result = utils.run_cmd(["printf", "%s", "$(echo pwned); x"])
     assert result.stdout == "$(echo pwned); x"
 
 
@@ -57,7 +63,7 @@ def test_parse_primers_canonical_suffixes(tmp_path):
         "amp_rev": "ttgg",
         "amp_probe": "ccaa",
     })
-    primers = ps.parse_primers(fasta)
+    primers = prm.parse_primers(fasta)
     assert primers == {"amp": {"fwd": "ACGT", "rev": "TTGG", "probe": "CCAA"}}
 
 
@@ -65,7 +71,7 @@ def test_parse_primers_short_suffixes(tmp_path):
     fasta = _write_fasta(tmp_path / "p.fasta", {
         "amp_F": "acgt", "amp_R": "ttgg", "amp_P": "ccaa",
     })
-    primers = ps.parse_primers(fasta)
+    primers = prm.parse_primers(fasta)
     assert primers == {"amp": {"fwd": "ACGT", "rev": "TTGG", "probe": "CCAA"}}
 
 
@@ -75,7 +81,7 @@ def test_parse_primers_role_in_description(tmp_path):
         "FluA 15plex REV Matrix(M) WHO/CDC": "agggcattytggacaaakcgtcta",
         "FluA 15plex Probe Matrix(M) WHO/CDC": "tgcagtcctcgctcactgggcacg",
     })
-    assert ps.parse_primers(fasta) == {"FluA": {
+    assert prm.parse_primers(fasta) == {"FluA": {
         "fwd": "GACCRATCCTGTCACCTCTGAC",
         "rev": "AGGGCATTYTGGACAAAKCGTCTA",
         "probe": "TGCAGTCCTCGCTCACTGGGCACG",
@@ -83,7 +89,7 @@ def test_parse_primers_role_in_description(tmp_path):
 
 
 def test_parse_primers_repo_test_file():
-    primers = ps.parse_primers(HERE / "test_primers.fasta")
+    primers = prm.parse_primers(HERE / "test_primers.fasta")
     assert set(primers) == {"FluA"}
     assert set(primers["FluA"]) == {"fwd", "rev", "probe"}
 
@@ -94,12 +100,12 @@ def test_parse_primers_ignores_single_letters_in_description(tmp_path):
         "RP 15plex FWD Human ribonuclease P CDC": "acgt",
         "RP 15plex REV Human ribonuclease P CDC": "ttgg",
     })
-    assert ps.parse_primers(fasta) == {"RP": {"fwd": "ACGT", "rev": "TTGG"}}
+    assert prm.parse_primers(fasta) == {"RP": {"fwd": "ACGT", "rev": "TTGG"}}
 
 
 def test_parse_primers_uppercases(tmp_path):
     fasta = _write_fasta(tmp_path / "p.fasta", {"amp_fwd": "acGtRy", "amp_rev": "acgt"})
-    assert ps.parse_primers(fasta)["amp"]["fwd"] == "ACGTRY"
+    assert prm.parse_primers(fasta)["amp"]["fwd"] == "ACGTRY"
 
 
 @pytest.mark.parametrize("records, match", [
@@ -112,8 +118,8 @@ def test_parse_primers_uppercases(tmp_path):
 ])
 def test_parse_primers_errors(tmp_path, records, match):
     fasta = _write_fasta(tmp_path / "p.fasta", records)
-    with pytest.raises(ps.PrimerError, match=match):
-        ps.parse_primers(fasta)
+    with pytest.raises(prm.PrimerError, match=match):
+        prm.parse_primers(fasta)
 
 
 # --------------------------------------------------------------------------- #
@@ -121,29 +127,29 @@ def test_parse_primers_errors(tmp_path, records, match):
 # --------------------------------------------------------------------------- #
 
 def test_expand_iupac_no_degenerate():
-    assert ps.expand_iupac("ACGT") == ["ACGT"]
+    assert prm.expand_iupac("ACGT") == ["ACGT"]
 
 
 def test_expand_iupac_lowercases_input():
-    assert ps.expand_iupac("acgt") == ["ACGT"]
+    assert prm.expand_iupac("acgt") == ["ACGT"]
 
 
 def test_expand_iupac_single_degenerate_sorted():
-    assert ps.expand_iupac("R") == ["A", "G"]
-    assert ps.expand_iupac("Y") == ["C", "T"]
+    assert prm.expand_iupac("R") == ["A", "G"]
+    assert prm.expand_iupac("Y") == ["C", "T"]
 
 
 def test_expand_iupac_combinatorial():
     # Y = C/T, R = A/G -> 2 x 2 = 4 variants, deterministic order
-    assert ps.expand_iupac("YR") == ["CA", "CG", "TA", "TG"]
+    assert prm.expand_iupac("YR") == ["CA", "CG", "TA", "TG"]
 
 
 def test_expand_iupac_n_expands_to_four():
-    assert ps.expand_iupac("N") == ["A", "C", "G", "T"]
+    assert prm.expand_iupac("N") == ["A", "C", "G", "T"]
 
 
 def test_expand_iupac_preserves_length():
-    for variant in ps.expand_iupac("ACRYN"):
+    for variant in prm.expand_iupac("ACRYN"):
         assert len(variant) == 5
 
 
@@ -152,29 +158,29 @@ def test_expand_iupac_preserves_length():
 # --------------------------------------------------------------------------- #
 
 def test_classify_no_mismatch_is_low():
-    assert ps.classify_mismatches([], 20) == "low"
+    assert scoring.classify_mismatches([], 20) == "low"
 
 
 def test_classify_primer_3prime_is_high():
     # primer_len 20 -> last 5 nt are positions >= 15
-    assert ps.classify_mismatches([16], 20, "primer") == "high"
+    assert scoring.classify_mismatches([16], 20, "primer") == "high"
 
 
 def test_classify_probe_central_is_high():
     # probe central region is 5..(len-6) inclusive -> 5..14 for len 20
-    assert ps.classify_mismatches([10], 20, "probe") == "high"
+    assert scoring.classify_mismatches([10], 20, "probe") == "high"
 
 
 def test_classify_probe_edge_is_not_high():
-    assert ps.classify_mismatches([4], 20, "probe") == "low"
+    assert scoring.classify_mismatches([4], 20, "probe") == "low"
 
 
 def test_classify_aggregate_is_moderate():
-    assert ps.classify_mismatches([1, 2, 3], 20, "primer") == "moderate"
+    assert scoring.classify_mismatches([1, 2, 3], 20, "primer") == "moderate"
 
 
 def test_classify_few_is_low():
-    assert ps.classify_mismatches([1, 2], 20, "primer") == "low"
+    assert scoring.classify_mismatches([1, 2], 20, "primer") == "low"
 
 
 # --------------------------------------------------------------------------- #
@@ -183,8 +189,8 @@ def test_classify_few_is_low():
 
 def test_build_bowtie2_index_issues_command(monkeypatch):
     calls = []
-    monkeypatch.setattr(ps, "run_cmd", lambda cmd, check=True: calls.append(cmd))
-    ps.build_bowtie2_index(Path("/work/genomes.fna"), Path("/work/idx"))
+    monkeypatch.setattr(align, "run_cmd", lambda cmd, check=True: calls.append(cmd))
+    align.build_bowtie2_index(Path("/work/genomes.fna"), Path("/work/idx"), threads=1)
     assert len(calls) == 1
     assert calls[0][0] == "bowtie2-build"
     assert calls[0][-2:] == ["/work/genomes.fna", "/work/idx"]
@@ -192,21 +198,21 @@ def test_build_bowtie2_index_issues_command(monkeypatch):
 
 def test_run_bowtie2_builds_command(monkeypatch):
     captured = {}
-    monkeypatch.setattr(ps, "run_cmd", lambda cmd, check=True: captured.setdefault("cmd", cmd))
-    ps.run_bowtie2(Path("/q.fasta"), Path("/idx"), Path("/out.sam"))
+    monkeypatch.setattr(align, "run_cmd", lambda cmd, check=True: captured.setdefault("cmd", cmd))
+    align.run_bowtie2(Path("/q.fasta"), Path("/idx"), Path("/out.sam"), score_min=SCORE_MIN, threads=1)
     cmd = " ".join(captured["cmd"])
     assert "bowtie2 -x /idx" in cmd
     assert "-f -U /q.fasta" in cmd
     assert "-S /out.sam" in cmd
     assert "--end-to-end" in cmd
     assert "-a " in cmd
-    assert f"--score-min {ps.DEFAULT_SCORE_MIN}" in cmd
+    assert f"--score-min {SCORE_MIN}" in cmd
 
 
 def test_run_bowtie2_passes_custom_score_min(monkeypatch):
     captured = {}
-    monkeypatch.setattr(ps, "run_cmd", lambda cmd, check=True: captured.setdefault("cmd", cmd))
-    ps.run_bowtie2(Path("/q.fasta"), Path("/idx"), Path("/out.sam"), "L,-1,-2")
+    monkeypatch.setattr(align, "run_cmd", lambda cmd, check=True: captured.setdefault("cmd", cmd))
+    align.run_bowtie2(Path("/q.fasta"), Path("/idx"), Path("/out.sam"), score_min="L,-1,-2", threads=1)
     assert "L,-1,-2" in captured["cmd"]
 
 
@@ -217,7 +223,7 @@ def test_run_bowtie2_passes_custom_score_min(monkeypatch):
 def test_write_primer_queries_plain(tmp_path):
     primers = {"amp": {"fwd": "ACGT", "rev": "TTGG"}}
     out = tmp_path / "q.fasta"
-    id_map = ps.write_primer_queries(primers, out)
+    id_map = align.write_primer_queries(primers, out, max_variants_warn=1024)
 
     assert id_map == {"amp__fwd__0": ("amp", "fwd"), "amp__rev__0": ("amp", "rev")}
     content = out.read_text()
@@ -228,7 +234,7 @@ def test_write_primer_queries_plain(tmp_path):
 def test_write_primer_queries_expands_degenerate(tmp_path):
     primers = {"amp": {"fwd": "ACR"}}  # R -> A/G : two variants
     out = tmp_path / "q.fasta"
-    id_map = ps.write_primer_queries(primers, out)
+    id_map = align.write_primer_queries(primers, out, max_variants_warn=1024)
 
     assert id_map == {"amp__fwd__0": ("amp", "fwd"), "amp__fwd__1": ("amp", "fwd")}
     content = out.read_text()
@@ -241,40 +247,40 @@ def test_write_primer_queries_expands_degenerate(tmp_path):
 # --------------------------------------------------------------------------- #
 
 def test_analyse_alignment_perfect():
-    assert ps.analyse_alignment("10M", "10") == ([], 0, 10)
+    assert align.analyse_alignment("10M", "10") == ([], 0, 10)
 
 
 def test_analyse_alignment_leading_mismatch():
-    assert ps.analyse_alignment("10M", "0A9") == ([0], 0, 10)
+    assert align.analyse_alignment("10M", "0A9") == ([0], 0, 10)
 
 
 def test_analyse_alignment_trailing_mismatch():
-    assert ps.analyse_alignment("10M", "9A0") == ([9], 0, 10)
+    assert align.analyse_alignment("10M", "9A0") == ([9], 0, 10)
 
 
 def test_analyse_alignment_multiple_mismatches():
-    assert ps.analyse_alignment("10M", "2A2A4") == ([2, 5], 0, 10)
+    assert align.analyse_alignment("10M", "2A2A4") == ([2, 5], 0, 10)
 
 
 def test_analyse_alignment_insertion():
     # 5M2I3M: read positions 5,6 inserted (no ref); ref span 8; indel size 2
-    assert ps.analyse_alignment("5M2I3M", "8") == ([], 2, 8)
+    assert align.analyse_alignment("5M2I3M", "8") == ([], 2, 8)
 
 
 def test_analyse_alignment_deletion():
     # 5M2D5M: 2 ref bases deleted; ref span 12; no mismatches
-    assert ps.analyse_alignment("5M2D5M", "5^AC5") == ([], 2, 12)
+    assert align.analyse_alignment("5M2D5M", "5^AC5") == ([], 2, 12)
 
 
 def test_analyse_alignment_mismatch_after_insertion():
     # read pos 2 mismatch; insertion of 2 read bases must not shift the MD walk
-    assert ps.analyse_alignment("4M2I4M", "2A5") == ([2], 2, 8)
+    assert align.analyse_alignment("4M2I4M", "2A5") == ([2], 2, 8)
 
 
 def test_analyse_alignment_mismatch_after_deletion():
     # mismatch sits after a 2bp deletion; the deleted ref columns consume no
     # read base, so 4 matches + 1 match before the mismatch => read position 5
-    assert ps.analyse_alignment("4M2D6M", "4^AC1G4") == ([5], 2, 12)
+    assert align.analyse_alignment("4M2D6M", "4^AC1G4") == ([5], 2, 12)
 
 
 # --------------------------------------------------------------------------- #
@@ -303,8 +309,9 @@ def _sam(qname, flag, rname, pos, md, cigar="10M", seq="ACGTACGTAC"):
 def _score(tmp_path, sam_rows, primers=PRIMERS, id_map=ID_MAP, meta=META):
     sam = tmp_path / "b.sam"
     sam.write_text("@HD\tVN:1.0\n" + "".join(r + "\n" for r in sam_rows))
-    hits = ps.parse_sam_hits(sam, id_map, primers)
-    return ps.score_genomes(ps.best_amplicons(hits, primers, meta), primers, meta)
+    hits = align.parse_sam_hits(sam, id_map, primers)
+    amplicons = scoring.best_amplicons(hits, primers, meta, max_amplicon=1000)
+    return scoring.score_genomes(amplicons, primers, meta)
 
 
 # Perfect assay on the + strand: fwd 100-109, probe 150-159, rev 200-209
@@ -489,24 +496,24 @@ def _make_rows():
         {"pair_id": "amp", "genome_id": "g2", "collection_date": "2022",
          "overall_risk": "high", "covered": False},
         {"pair_id": "amp", "genome_id": "g3", "collection_date": "2022-05-01",
-         "overall_risk": ps.NOT_ASSESSABLE, "covered": False},
+         "overall_risk": scoring.NOT_ASSESSABLE, "covered": False},
     ]
 
 
 def test_summarise_results_returns_dataframe():
-    df = ps.summarise_results(_make_rows())
+    df = summary.summarise_results(_make_rows())
     assert isinstance(df, pd.DataFrame)
     assert len(df) == 3
     assert df["covered"].sum() == 1
 
 
 def test_summarise_results_adds_year_column():
-    df = ps.summarise_results(_make_rows())
+    df = summary.summarise_results(_make_rows())
     assert set(df["year"]) == {2021, 2022}
 
 
 def test_summarise_results_reports_coverage(capsys):
-    ps.summarise_results(_make_rows())
+    summary.summarise_results(_make_rows())
     out = capsys.readouterr().out
     assert "coverage_pct" in out
     assert "50.0" in out
@@ -515,7 +522,7 @@ def test_summarise_results_reports_coverage(capsys):
 
 def test_summarise_results_no_dates(capsys):
     rows = [dict(r, collection_date="") for r in _make_rows()]
-    ps.summarise_results(rows)
+    summary.summarise_results(rows)
     assert "Temporal Trends" not in capsys.readouterr().out
 
 
@@ -554,8 +561,8 @@ def _fake_datasets(calls, summary=SUMMARY, unavailable=("GONE.1",)):
 
 def test_download_genomes(monkeypatch, tmp_path):
     calls = []
-    monkeypatch.setattr(ps, "run_cmd", _fake_datasets(calls))
-    meta, fna = ps.download_genomes("11320", "2019-01-01", False, tmp_path)
+    monkeypatch.setattr(download, "run_cmd", _fake_datasets(calls))
+    meta, fna = download.download_genomes("11320", "2019-01-01", False, tmp_path, **DOWNLOAD_OPTS)
 
     summary_cmd = calls[0]
     assert summary_cmd[summary_cmd.index("--host") + 1] == "human"
@@ -567,29 +574,29 @@ def test_download_genomes(monkeypatch, tmp_path):
     assert meta["CY1.1"]["date"] == "2019-05-06"
     assert meta["CY1.1"]["collection_date"] == "2018-12"
     assert meta["CY1.1"]["subtype"] == "H3N2"
-    assert set(ps.fasta_headers(fna)) == {"CY1.1", "CY2.1", "MN3.1"}
+    assert set(download.fasta_headers(fna)) == {"CY1.1", "CY2.1", "MN3.1"}
     assert not (tmp_path / "batch.zip").exists()      # cleaned up
 
 
 def test_download_genomes_reuses_cache(monkeypatch, tmp_path):
     calls = []
-    monkeypatch.setattr(ps, "run_cmd", _fake_datasets(calls))
-    first = ps.download_genomes("11320", None, False, tmp_path)
+    monkeypatch.setattr(download, "run_cmd", _fake_datasets(calls))
+    first = download.download_genomes("11320", None, False, tmp_path, **DOWNLOAD_OPTS)
     n_calls = len(calls)
-    second = ps.download_genomes("11320", None, False, tmp_path)
+    second = download.download_genomes("11320", None, False, tmp_path, **DOWNLOAD_OPTS)
     assert len(calls) == n_calls                      # no new datasets calls
     assert first == second
 
 
 def test_subtype_hint():
-    assert ps.subtype_hint("PZ1.1 Influenza A virus (A/MN/1/2026(H3N2)) segment 7") == "H3N2"
-    assert ps.subtype_hint("MN3.1 Severe acute respiratory syndrome coronavirus 2") == ""
+    assert download.subtype_hint("PZ1.1 Influenza A virus (A/MN/1/2026(H3N2)) segment 7") == "H3N2"
+    assert download.subtype_hint("MN3.1 Severe acute respiratory syndrome coronavirus 2") == ""
 
 
 def test_download_genomes_no_genomes_exits(monkeypatch, tmp_path):
-    monkeypatch.setattr(ps, "run_cmd", _fake_datasets([], summary=[]))
+    monkeypatch.setattr(download, "run_cmd", _fake_datasets([], summary=[]))
     with pytest.raises(SystemExit):
-        ps.download_genomes("12345", None, False, tmp_path)
+        download.download_genomes("12345", None, False, tmp_path, **DOWNLOAD_OPTS)
 
 
 def _meta(n, segments=1):
@@ -599,12 +606,12 @@ def _meta(n, segments=1):
 
 def test_subsample_below_threshold_keeps_all():
     meta = _meta(1000)
-    assert ps.subsample_genomes(meta, False, 1) == meta
+    assert download.subsample_genomes(meta, False, 1, **SUBSAMPLE_OPTS) == meta
 
 
 def test_subsample_ten_percent_of_genomes():
     meta = _meta(2000, segments=2)
-    sub = ps.subsample_genomes(meta, False, 1)
+    sub = download.subsample_genomes(meta, False, 1, **SUBSAMPLE_OPTS)
     genomes = {m["genome_id"] for m in sub.values()}
     assert len(genomes) == 200
     assert len(sub) == 400                     # segments kept together
@@ -612,12 +619,13 @@ def test_subsample_ten_percent_of_genomes():
 
 def test_subsample_seed_is_reproducible():
     meta = _meta(2000)
-    assert ps.subsample_genomes(meta, False, 7) == ps.subsample_genomes(meta, False, 7)
+    assert download.subsample_genomes(meta, False, 7, **SUBSAMPLE_OPTS) == \
+        download.subsample_genomes(meta, False, 7, **SUBSAMPLE_OPTS)
 
 
 def test_subsample_all_genomes():
     meta = _meta(2000)
-    assert ps.subsample_genomes(meta, True, 1) == meta
+    assert download.subsample_genomes(meta, True, 1, **SUBSAMPLE_OPTS) == meta
 
 
 # --------------------------------------------------------------------------- #
@@ -647,12 +655,13 @@ def test_bowtie2_integration(tmp_path):
     fna.write_text("".join(f">{k}\n{v}\n" for k, v in seqs.items()))
     meta = {k: {"genome_id": k, "date": "", "segment": ""} for k in seqs}
 
-    ps.build_bowtie2_index(fna, tmp_path / "idx")
-    id_map = ps.write_primer_queries(primers, tmp_path / "q.fasta")
-    ps.run_bowtie2(tmp_path / "q.fasta", tmp_path / "idx", tmp_path / "out.sam")
-    hits = ps.parse_sam_hits(tmp_path / "out.sam", id_map, primers)
-    amplicons = ps.best_amplicons(hits, primers, meta)
-    rows = {r["genome_id"]: r for r in ps.score_genomes(amplicons, primers, meta)}
+    align.build_bowtie2_index(fna, tmp_path / "idx", threads=1)
+    id_map = align.write_primer_queries(primers, tmp_path / "q.fasta", max_variants_warn=1024)
+    align.run_bowtie2(tmp_path / "q.fasta", tmp_path / "idx", tmp_path / "out.sam",
+                      score_min=SCORE_MIN, threads=1)
+    hits = align.parse_sam_hits(tmp_path / "out.sam", id_map, primers)
+    amplicons = scoring.best_amplicons(hits, primers, meta, max_amplicon=1000)
+    rows = {r["genome_id"]: r for r in scoring.score_genomes(amplicons, primers, meta)}
 
     amplicon = 22 + 80 + 24 + 80 + 22
     assert rows["g1.1"]["overall_risk"] == "low"
@@ -671,10 +680,11 @@ def test_bowtie2_integration(tmp_path):
 def test_score_not_assessable_without_locus(tmp_path):
     sam = tmp_path / "b.sam"
     sam.write_text("")
-    hits = ps.parse_sam_hits(sam, ID_MAP, PRIMERS)
-    [r] = ps.score_genomes(ps.best_amplicons(hits, PRIMERS, META), PRIMERS, META,
-                           locus_covered=set())
-    assert r["overall_risk"] == ps.NOT_ASSESSABLE
+    hits = align.parse_sam_hits(sam, ID_MAP, PRIMERS)
+    amplicons = scoring.best_amplicons(hits, PRIMERS, META, max_amplicon=1000)
+    [r] = scoring.score_genomes(amplicons, PRIMERS, META,
+                                locus_covered=set())
+    assert r["overall_risk"] == scoring.NOT_ASSESSABLE
     assert r["covered"] is False
 
 
@@ -684,7 +694,7 @@ def test_score_no_match_when_locus_sequenced(tmp_path):
         "seg4.1": {"genome_id": "A/x/1", "date": "", "segment": "4"},
         "seg7.1": {"genome_id": "A/x/1", "date": "", "segment": "7"},
     }
-    [r] = ps.score_genomes({}, PRIMERS, meta, locus_covered={("seg7.1", "amp")})
+    [r] = scoring.score_genomes({}, PRIMERS, meta, locus_covered={("seg7.1", "amp")})
     assert r["overall_risk"] == "no_match"
 
 
@@ -706,7 +716,7 @@ def test_parse_locus_hits(tmp_path, flag, cigar, covered):
     # 200 bp query: 50 bp flank, amplicon at 50..149, 50 bp flank
     sam = tmp_path / "l.sam"
     sam.write_text(_locus_sam("amp__locus__0", flag, "seg7.1", cigar) + "\n")
-    result = ps.parse_locus_hits(sam, {"amp__locus__0": ("amp", 50, 149)})
+    result = locus.parse_locus_hits(sam, {"amp__locus__0": ("amp", 50, 149)})
     assert (("seg7.1", "amp") in result) is covered
 
 
@@ -737,21 +747,24 @@ def test_locus_check_integration(tmp_path):
     fna.write_text("".join(f">{k}\n{v}\n" for k, v in seqs.items()))
     meta = {k: {"genome_id": k[:2], "date": "", "segment": k[3]} for k in seqs}
 
-    ps.build_bowtie2_index(fna, tmp_path / "idx")
-    id_map = ps.write_primer_queries(primers, tmp_path / "q.fasta")
-    ps.run_bowtie2(tmp_path / "q.fasta", tmp_path / "idx", tmp_path / "out.sam")
-    amplicons = ps.best_amplicons(ps.parse_sam_hits(tmp_path / "out.sam", id_map, primers),
-                                  primers, meta)
-    query_map = ps.write_locus_queries(amplicons, fna, tmp_path / "loci.fasta")
-    ps.run_bowtie2_local(tmp_path / "loci.fasta", tmp_path / "idx", tmp_path / "loci.sam")
-    covered = ps.parse_locus_hits(tmp_path / "loci.sam", query_map)
-    rows = {r["genome_id"]: r for r in ps.score_genomes(amplicons, primers, meta, covered)}
+    align.build_bowtie2_index(fna, tmp_path / "idx", threads=1)
+    id_map = align.write_primer_queries(primers, tmp_path / "q.fasta", max_variants_warn=1024)
+    align.run_bowtie2(tmp_path / "q.fasta", tmp_path / "idx", tmp_path / "out.sam",
+                      score_min=SCORE_MIN, threads=1)
+    hits = align.parse_sam_hits(tmp_path / "out.sam", id_map, primers)
+    amplicons = scoring.best_amplicons(hits, primers, meta, max_amplicon=1000)
+    query_map = locus.write_locus_queries(amplicons, fna, tmp_path / "loci.fasta",
+                                          flank=50, max_reps=50)
+    locus.run_bowtie2_local(tmp_path / "loci.fasta", tmp_path / "idx", tmp_path / "loci.sam",
+                            threads=1)
+    covered = locus.parse_locus_hits(tmp_path / "loci.sam", query_map)
+    rows = {r["genome_id"]: r for r in scoring.score_genomes(amplicons, primers, meta, covered)}
 
     assert rows["i1"]["overall_risk"] == "low"
     assert rows["i1"]["accession"] == "i1s7.1"
     assert rows["i2"]["overall_risk"] == "no_match"
-    assert rows["i3"]["overall_risk"] == ps.NOT_ASSESSABLE
-    assert rows["i4"]["overall_risk"] == ps.NOT_ASSESSABLE
+    assert rows["i3"]["overall_risk"] == scoring.NOT_ASSESSABLE
+    assert rows["i4"]["overall_risk"] == scoring.NOT_ASSESSABLE
 
 
 # --------------------------------------------------------------------------- #
@@ -762,21 +775,21 @@ def test_locus_check_integration(tmp_path):
     ("2021-03-04", 2021), ("2021-03", 2021), ("2021", 2021), ("", None), ("unknown", None),
 ])
 def test_collection_year(date, year):
-    assert ps.collection_year(date) == year
+    assert summary.collection_year(date) == year
 
 
 def test_wilson_interval():
-    lo, hi = ps.wilson_interval(50, 100)
+    lo, hi = summary.wilson_interval(50, 100)
     assert lo == pytest.approx(0.4038, abs=1e-3)
     assert hi == pytest.approx(0.5962, abs=1e-3)
-    assert ps.wilson_interval(0, 10)[0] == 0.0
+    assert summary.wilson_interval(0, 10)[0] == 0.0
 
 
 def test_risk_table_excludes_not_assessable():
     df = pd.DataFrame(_make_rows())
-    [row] = ps.risk_table(df, ["pair_id"]).to_dict("records")
+    [row] = summary.risk_table(df, ["pair_id"]).to_dict("records")
     assert row["assessable"] == 2
-    assert row[ps.NOT_ASSESSABLE] == 1
+    assert row[scoring.NOT_ASSESSABLE] == 1
     assert row["coverage_pct"] == 50.0
 
 
@@ -787,14 +800,14 @@ def test_risk_table_excludes_not_assessable():
 def _patch_pipeline(monkeypatch, tmp_path):
     seen = {}
 
-    def fake_download(taxon_id, updated_since, all_genomes, workdir, host, seed):
+    def fake_download(taxon_id, updated_since, all_genomes, workdir, host, seed, **_):
         seen.update(workdir=workdir, updated_since=updated_since, host=host, seed=seed)
         return {"g1.1": {"genome_id": "g1.1", "date": "2021-01-01", "segment": ""}}, workdir / "g.fna"
 
-    monkeypatch.setattr(ps, "download_genomes", fake_download)
-    monkeypatch.setattr(ps, "build_bowtie2_index", lambda *a, **k: None)
-    monkeypatch.setattr(ps, "run_bowtie2", lambda *a, **k: None)
-    monkeypatch.setattr(ps, "parse_sam_hits", lambda *a, **k: {})
+    monkeypatch.setattr(cli, "download_genomes", fake_download)
+    monkeypatch.setattr(cli, "build_bowtie2_index", lambda *a, **k: None)
+    monkeypatch.setattr(cli, "run_bowtie2", lambda *a, **k: None)
+    monkeypatch.setattr(cli, "parse_sam_hits", lambda *a, **k: {})
     return seen
 
 
@@ -805,7 +818,7 @@ def test_main_end_to_end(monkeypatch, tmp_path):
     output = tmp_path / "results.tsv"
     seen = _patch_pipeline(monkeypatch, tmp_path)
 
-    result = CliRunner().invoke(ps.main, [
+    result = CliRunner().invoke(cli.main, [
         str(fasta), "12345", "-o", str(output),
         "--updated-since", "2020-01-01", "--seed", "3",
     ])
@@ -818,7 +831,7 @@ def test_main_end_to_end(monkeypatch, tmp_path):
     df = pd.read_csv(output, sep="\t")
     assert df.iloc[0]["pair_id"] == "amp"
     # no amplicon and no evidence the locus was sequenced
-    assert df.iloc[0]["overall_risk"] == ps.NOT_ASSESSABLE
+    assert df.iloc[0]["overall_risk"] == scoring.NOT_ASSESSABLE
 
 
 def test_main_keeps_workdir(monkeypatch, tmp_path):
@@ -827,7 +840,7 @@ def test_main_keeps_workdir(monkeypatch, tmp_path):
     })
     seen = _patch_pipeline(monkeypatch, tmp_path)
     workdir = tmp_path / "db"
-    result = CliRunner().invoke(ps.main, [
+    result = CliRunner().invoke(cli.main, [
         str(fasta), "12345", "-o", str(tmp_path / "r.tsv"), "--workdir", str(workdir),
     ])
     assert result.exit_code == 0, result.output
@@ -837,13 +850,13 @@ def test_main_keeps_workdir(monkeypatch, tmp_path):
 
 def test_main_rejects_bad_date(tmp_path):
     fasta = _write_fasta(tmp_path / "p.fasta", {"amp_fwd": "ACGT", "amp_rev": "ACGT"})
-    result = CliRunner().invoke(ps.main, [str(fasta), "1", "--updated-since", "last week"])
+    result = CliRunner().invoke(cli.main, [str(fasta), "1", "--updated-since", "last week"])
     assert result.exit_code != 0
 
 
 def test_main_no_primers_exits(tmp_path):
     empty = tmp_path / "empty.fasta"
     empty.write_text("")
-    result = CliRunner().invoke(ps.main, [str(empty), "12345"])
+    result = CliRunner().invoke(cli.main, [str(empty), "12345"])
     assert result.exit_code != 0
     assert "No primers" in result.output

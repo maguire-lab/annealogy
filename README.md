@@ -1,0 +1,160 @@
+# primersweep
+
+Evaluate how well PCR primer/probe sets cover the publicly available genomes of
+a viral taxon. primersweep downloads the genomes from NCBI, aligns every oligo
+against them, classifies primer–template mismatches by risk, and reports coverage
+overall, by collection year, and by lineage.
+
+## Installation
+
+Dependencies are managed with [pixi](https://pixi.sh):
+
+```sh
+pixi install
+```
+
+mashtree (used for the lineage tree) lives in a separate `tree` environment
+because its dependencies conflict with Python 3.14. The `primersweep` and `test`
+tasks install it and point to it via `$MASHTREE` automatically. If mashtree is
+not found, the lineage tree step is skipped.
+
+## Usage
+
+```sh
+pixi run primersweep PRIMERS_FASTA TAXON_ID [OPTIONS]
+```
+
+For example, to evaluate influenza A assays against human isolates released
+since 2020, keeping downloads for reuse:
+
+```sh
+pixi run primersweep primers/flu_a.fasta 11320 \
+    --updated-since 2020-01-01 --workdir cache/flu_a -o results/flu_a.tsv
+```
+
+`primers/targets.tsv` lists the bundled primer files with their NCBI taxon IDs.
+
+Outside of pixi, run the package directly with `python -m primersweep`.
+
+### Primer FASTA
+
+Each record is one oligo. Oligos are grouped into assays by name, and the role
+(forward, reverse or probe) is taken either from an ID suffix:
+
+```
+>amp_fwd        (also _F, _fw, _forward; _rev, _R, _rv, _reverse; _probe, _P, _prb)
+```
+
+or from a word in the description:
+
+```
+>FluA 15plex FWD Matrix(M) WHO/CDC
+gaccratcctgtcacctctgac
+>FluA 15plex REV Matrix(M) WHO/CDC
+agggcattytggacaaakcgtcta
+>FluA 15plex Probe Matrix(M) WHO/CDC
+tgcagtcctcgctcactgggcacg
+```
+
+Every assay needs a forward and a reverse primer; the probe is optional. IUPAC
+degenerate bases are supported: each primer is expanded to all concrete
+variants and the best-matching variant is used at each site.
+
+### Options
+
+| Option | Default | Description |
+|---|---|---|
+| `-u, --updated-since YYYY-MM-DD` | | Only genomes released on or after this date |
+| `-a, --all-genomes` | off | Don't subsample large taxa |
+| `-n, --subsample-threshold` | 1000 | Subsample when a taxon has more genomes than this |
+| `-f, --subsample-fraction` | 0.1 | Fraction of genomes kept when subsampling |
+| `-s, --seed` | | Random seed for subsampling and tree genome selection |
+| `-H, --host` | human | Host the viruses were isolated from |
+| `-w, --workdir DIR` | temp dir | Keep and reuse the genome list, downloads, index and alignments |
+| `-o, --output` | `primersweep_results.tsv` | Results TSV; also the prefix for other outputs |
+| `-b, --download-batch-size` | 5000 | Accessions per `datasets download` request |
+| `-m, --score-min` | `L,-0.6,-1.5` | bowtie2 `--score-min`; lower admits more divergent binding sites |
+| `-L, --max-amplicon` | 1000 | Amplicons longer than this (bp) are high risk |
+| `-V, --max-variants-warn` | 1024 | Warn when a degenerate primer expands to more variants |
+| `-F, --locus-flank` | 50 | Flank (bp) around amplicons used in the locus check |
+| `-R, --max-locus-reps` | 50 | Distinct amplicons per assay used in the locus check |
+| `-T, --tree-size` | 500 | Genomes in the lineage tree (0 to skip) |
+| `-c, --min-clade` | 10 | Smallest clade reported as poorly covered |
+| `-p, --poor-coverage` | 50 | Coverage (%) below which a clade is poorly covered |
+| `-y, --min-year-genomes` | 10 | Years with fewer assessable genomes are shown as sparse in plots |
+| `-t, --threads` | all CPUs | Threads for bowtie2 and mashtree |
+| `-v, --verbose` | off | Debug logging |
+| `-h, --help` | | Show help and exit |
+
+## Method
+
+1. **Download.** `datasets summary virus genome` lists the genomes of the taxon
+   from the given host. Segments of a segmented virus (e.g. influenza) are
+   grouped by isolate so that each genome is evaluated as a whole. Large taxa
+   are randomly subsampled by genome. Sequences are then downloaded in batches.
+2. **Align.** Every oligo variant is aligned with bowtie2 in end-to-end mode,
+   reporting all hits (`-a`). End-to-end alignment scores 3′ mismatches rather
+   than clipping them, and gapped alignment catches indels.
+3. **Amplicons.** For each sequence, forward and reverse hits on opposite
+   strands facing each other form candidate amplicons. The pairing with the
+   fewest edits (then shortest length) is kept, and the probe must bind inside
+   it. The best amplicon across a genome's sequences is used.
+4. **Risk.** Each oligo site is classified as:
+   - **high**: any indel; a mismatch within the last 5 nt of a primer's 3′
+     end; or a mismatch in the central probe region (more than 5 nt from
+     either end)
+   - **moderate**: ≥3 mismatches
+   - **low**: otherwise
+
+   A genome's overall risk is high if any oligo is high risk, the probe does
+   not bind within the amplicon, or the amplicon exceeds `--max-amplicon`. It
+   is moderate if any oligo is moderate or there are ≥3 mismatches across all
+   oligos. Genomes with no amplicon are `no_match`. Only low-risk genomes count
+   as covered.
+5. **Locus check.** Many NCBI records are partial, so a missing amplicon may
+   just mean the target region wasn't sequenced. Amplicons found in other
+   genomes, with flanking sequence, are aligned locally against every sequence.
+   Genomes that span the target locus but don't amplify are `no_match`; those
+   that don't span it are `not_assessable` and are excluded from coverage.
+6. **Summaries.** Coverage is reported with 95% Wilson intervals overall and per
+   collection year, and plotted over time. An approximate whole-genome tree is
+   built with mashtree from a sample of assessable genomes. The most specific
+   clades with coverage below `--poor-coverage` are reported.
+
+## Outputs
+
+With `-o results/flu_a.tsv`:
+
+| File | Contents |
+|---|---|
+| `results/flu_a.tsv` | One row per genome × assay: accession, subtype, dates, amplicon coordinates and size, per-oligo mismatches and risk, overall risk, covered |
+| `results/flu_a_<assay>_temporal.png` | Coverage, sample size, risk composition and per-oligo high-risk rates by collection year |
+| `results/flu_a_tree.nwk` | mashtree lineage tree (Newick) |
+| `results/flu_a_<assay>_tree.png` | Tree with branches coloured by risk (grey where descendants differ), year and subtype strips, and poorly covered clades marked |
+| `results/flu_a_<assay>_poor_clades.tsv` | Poorly covered clades: size, coverage with CI, main failure, subtypes, years, example genomes |
+
+Coverage and temporal summary tables are also printed to stdout.
+
+## Package layout
+
+| Module | Contents |
+|---|---|
+| `primersweep/cli.py` | Command-line interface and pipeline |
+| `primersweep/download.py` | NCBI metadata, subsampling and genome download |
+| `primersweep/primers.py` | Primer FASTA parsing and IUPAC expansion |
+| `primersweep/align.py` | bowtie2 indexing, alignment and SAM parsing |
+| `primersweep/scoring.py` | Mismatch risk, amplicon detection, per-genome scoring |
+| `primersweep/locus.py` | Target-locus coverage check |
+| `primersweep/summary.py` | Coverage statistics and text summaries |
+| `primersweep/plotting.py` | Temporal and tree figures |
+| `primersweep/lineage.py` | mashtree and poorly covered clades |
+| `primersweep/utils.py` | Shared helpers |
+
+## Tests
+
+```sh
+pixi run test
+```
+
+The bowtie2 and mashtree integration tests are skipped if those tools aren't
+available.

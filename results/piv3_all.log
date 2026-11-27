@@ -1,0 +1,62 @@
+✨ Pixi task (install-tree in tree): mashtree --version
+Mashtree 1.4.6
+
+✨ Pixi task (primersweep in default): python -m primersweep primers/piv3.fasta 11216 --all-genomes --workdir cache/piv3 -o results/piv3_all.tsv --seed 42
+15:40:28 INFO Loaded 1 primer set(s): ['PIV3_HN']
+15:40:28 INFO Using cached genome list cache/piv3/summary_42797d9627cc.jsonl
+15:40:28 INFO Found 4143 genomes (4143 sequences).
+15:40:28 INFO Downloading batch 1/1...
+15:40:55 INFO Downloaded 4143 sequences from 4143 genomes.
+15:40:55 INFO Building bowtie2 index...
+15:41:21 INFO Aligning primers...
+15:41:23 INFO Checking which genomes span the target locus...
+
+=== Mutation Risk Distribution and Coverage (per genome) ===
+pair_id  low  moderate  high  no_match  not_assessable  assessable  coverage_pct  ci_low_pct  ci_high_pct
+PIV3_HN 2424        16   904         1             798        3345          72.5        70.9         74.0
+
+=== Temporal Trends (risk by collection year) ===
+pair_id  year  low  moderate  high  no_match  not_assessable  assessable  coverage_pct  ci_low_pct  ci_high_pct
+PIV3_HN  1957    1         0     0         0               0           1         100.0        20.7        100.0
+PIV3_HN  1996    0         0     0         0               2           0           NaN         NaN          NaN
+PIV3_HN  1997    0         0     0         0               8           0           NaN         NaN          NaN
+PIV3_HN  1998    0         0     0         0               6           0           NaN         NaN          NaN
+PIV3_HN  1999    0         0     0         0               5           0           NaN         NaN          NaN
+PIV3_HN  2002    0         0    18         0               6          18           0.0         0.0         17.6
+PIV3_HN  2003    4         0    15         0              10          19          21.1         8.5         43.3
+PIV3_HN  2004   18         0     7         0               4          25          72.0        52.4         85.7
+PIV3_HN  2005   22         0    40         0               6          62          35.5        24.7         47.9
+PIV3_HN  2006   26         0    13         0               7          39          66.7        51.0         79.4
+PIV3_HN  2007   61         0    20         0               7          81          75.3        64.9         83.4
+PIV3_HN  2008   64         0    16         0               7          80          80.0        70.0         87.3
+PIV3_HN  2009  222         0    41         0              14         263          84.4        79.5         88.3
+PIV3_HN  2010  110         0    55         0              74         165          66.7        59.2         73.4
+PIV3_HN  2011  130         3    34         0              45         167          77.8        71.0         83.5
+PIV3_HN  2012  143         0    58         0              18         201          71.1        64.5         77.0
+PIV3_HN  2013  129         0    33         0              10         162          79.6        72.8         85.1
+PIV3_HN  2014  129         0    57         0              68         186          69.4        62.4         75.5
+PIV3_HN  2015  180         6    47         0              40         233          77.3        71.5         82.2
+PIV3_HN  2016  101         0    58         0              85         159          63.5        55.8         70.6
+PIV3_HN  2017  116         0    35         0              46         151          76.8        69.5         82.8
+PIV3_HN  2018  156         0    42         0              86         198          78.8        72.6         83.9
+PIV3_HN  2019  139         0    26         0              71         165          84.2        77.9         89.0
+PIV3_HN  2020   21         0     3         0               0          24          87.5        69.0         95.7
+PIV3_HN  2021   20         0    37         1             100          58          34.5        23.6         47.3
+PIV3_HN  2022  119         0    56         0               8         175          68.0        60.8         74.5
+PIV3_HN  2023  179         4   123         0               1         306          58.5        52.9         63.9
+PIV3_HN  2024  230         2    58         0               3         290          79.3        74.3         83.6
+PIV3_HN  2025   40         1    10         0               3          51          78.4        65.4         87.5
+15:42:16 INFO 124 genomes lack a collection date and are omitted from temporal trends.
+15:42:16 INFO Full results written to results/piv3_all.tsv
+15:42:16 INFO Temporal plot written to results/piv3_all_PIV3_HN_temporal.png
+15:42:16 INFO Building mashtree of 500 genomes...
+15:42:45 INFO Tree written to results/piv3_all_tree.nwk
+15:42:46 INFO Tree plot written to results/piv3_all_PIV3_HN_tree.png
+
+=== PIV3_HN: clades with coverage < 50% (>= 10 genomes, tree of 500) ===
+clade  assessable  coverage_pct  ci_low_pct  ci_high_pct        main_failure subtypes     years
+   C1          18          16.7         5.8         39.2 probe (15), fwd (1)          2021-2023
+   C2          14          35.7        16.3         61.2           probe (9)          2005-2021
+   C3          21           0.0         0.0         15.5 probe (21), fwd (1)          2004-2019
+   C4          27           3.7         0.7         18.3 probe (26), rev (1)          2002-2014
+   C5          12          33.3        13.8         60.9           probe (8)          2012-2014

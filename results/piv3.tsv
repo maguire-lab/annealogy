@@ -1,0 +1,416 @@
+pair_id	genome_id	accession	subtype	date	collection_date	amplicon_start	amplicon_end	amplicon_strand	amplicon_size	amplicon_too_large	fwd_mismatches	fwd_risk	rev_mismatches	rev_risk	probe_mismatches	probe_risk	overall_risk	covered
+PIV3_HN	PZ797561.1	PZ797561.1		2026-08-19	2021	4023.0	4123.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PZ797560.1			2026-08-19	2021					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	PZ210095.1	PZ210095.1		2026-04-21	2025-02-28	7712.0	7812.0	+	101.0	False	1.0	low	2.0	high	0.0	low	high	False
+PIV3_HN	PX731625.1	PX731625.1		2026-01-10	2023	7775.0	7875.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PX731614.1	PX731614.1		2026-01-10	2023	7752.0	7852.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX361004.1	PX361004.1		2025-10-11	2025-06-18	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360997.1	PX360997.1		2025-10-11	2025-06-10	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360957.1	PX360957.1		2025-10-11	2023-07-09	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360941.1	PX360941.1		2025-10-11	2023-06-15	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360936.1	PX360936.1		2025-10-11	2023-05-31	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360933.1	PX360933.1		2025-10-11	2023-05-26	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360931.1	PX360931.1		2025-10-11	2023-05-25	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360898.1	PX360898.1		2025-10-11	2023-04-22	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360860.1	PX360860.1		2025-10-11	2022-06-24	7719.0	7819.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360848.1	PX360848.1		2025-10-11	2022-06-06	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360847.1	PX360847.1		2025-10-11	2022-06-06	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360831.1	PX360831.1		2025-10-11	2022-05-23	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PX360829.1	PX360829.1		2025-10-11	2022-05-23	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360827.1	PX360827.1		2025-10-11	2022-05-19	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360810.1	PX360810.1		2025-10-11	2022-04-11	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PX360789.1	PX360789.1		2025-10-11	2021-03-05	7719.0	7819.0	+	101.0	False	0.0	low	0.0	low	0.0	low	low	True
+PIV3_HN	PX360780.1	PX360780.1		2025-10-11	2019-12-10	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360764.1	PX360764.1		2025-10-11	2019-03-11	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360760.1	PX360760.1		2025-10-11	2019-02-21	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360744.1	PX360744.1		2025-10-11	2018-04-09	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX360741.1	PX360741.1		2025-10-11	2018-03-28	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PX306749.1	PX306749.1		2025-10-08	2024-04-16	7757.0	7857.0	+	101.0	False	1.0	low	2.0	high	0.0	low	high	False
+PIV3_HN	PX306742.1	PX306742.1		2025-10-08	2024-03-05	7757.0	7857.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX306737.1	PX306737.1		2025-10-08	2022-11-22	7757.0	7857.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX245590.1	PX245590.1		2025-09-14	2024	7582.0	7682.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX245581.1	PX245581.1		2025-09-14	2017	7622.0	7722.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX242663.1	PX242663.1		2025-09-14	2018	7627.0	7727.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PX236538.1	PX236538.1		2025-09-14	2017	7631.0	7731.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PX132645.1	PX132645.1		2025-08-26	2024	7622.0	7722.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX132643.1	PX132643.1		2025-08-26	2018	7590.0	7690.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PX055925.1	PX055925.1		2025-08-09	2023-02-05	7572.0	7672.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV763320.1	PV763320.1		2025-06-18	2023-05-01	7572.0	7672.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV763316.1	PV763316.1		2025-06-18	2023-05-02	7572.0	7672.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV498579.1	PV498579.1		2025-04-23	2023-05-24	7572.0	7672.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV260544.1	PV260544.1		2025-03-11	2024-07-21	7647.0	7747.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV260541.1	PV260541.1		2025-03-11	2024-06-08	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PV103116.1	PV103116.1		2025-03-08	2024-10-14	268.0	368.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PV103115.1	PV103115.1		2025-03-08	2024-10-16	268.0	368.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PV103101.1	PV103101.1		2025-03-08	2024-09-15	268.0	368.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PV103099.1	PV103099.1		2025-03-08	2024-09-11	268.0	368.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103088.1	PV103088.1		2025-03-08	2024-08-15	269.0	369.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103086.1	PV103086.1		2025-03-08	2024-08-30	267.0	367.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103060.1	PV103060.1		2025-03-08	2024-05-15	269.0	369.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103058.1	PV103058.1		2025-03-08	2024-04-29	269.0	369.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103048.1	PV103048.1		2025-03-08	2024-04-05	267.0	367.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103047.1	PV103047.1		2025-03-08	2024-03-15	270.0	370.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103036.1	PV103036.1		2025-03-08	2024-03-04	270.0	370.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103030.1	PV103030.1		2025-03-08	2024-01-27	269.0	369.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV103009.1	PV103009.1		2025-03-08	2024-01-23	268.0	368.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV102996.1	PV102996.1		2025-03-08	2024-01-18	270.0	370.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV102993.1	PV102993.1		2025-03-08	2024-01-08	270.0	370.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PV102992.1	PV102992.1		2025-03-08	2024-01-08	268.0	368.0	+	101.0	False	0.0	low	2.0	low	0.0	low	low	True
+PIV3_HN	PV102989.1	PV102989.1		2025-03-08	2024-12-29	270.0	370.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PV052973.1	PV052973.1		2025-02-10	2023-06-01	7754.0	7854.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PQ763406.1	PQ763406.1		2025-01-08	2024-08-05	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PQ541368.1	PQ541368.1		2025-02-18	2023	7760.0	7860.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PQ541039.1	PQ541039.1		2024-11-05	2022-12-20	7681.0	7781.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PQ541037.1	PQ541037.1		2024-11-05	2022-12-26	7681.0	7781.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP858602.1	PP858602.1		2024-06-09	2022-10-18	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP858584.1	PP858584.1		2024-06-09	2022-05-05	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PP858579.1	PP858579.1		2024-06-09	2021-03-31	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP858574.1	PP858574.1		2024-06-09	2019-12-30	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP858552.1	PP858552.1		2024-06-09	2018-04-02	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP593216.1	PP593216.1		2024-04-15	2023-05-24	7752.0	7852.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP587386.1	PP587386.1		2024-04-10	2019-12-17	970.0	1070.0	+	101.0	False	0.0	low	2.0	low	0.0	low	low	True
+PIV3_HN	PP587383.1	PP587383.1		2024-04-10	2019-11-21	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP587364.1	PP587364.1		2024-04-10	2018-06-19	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP587355.1	PP587355.1		2024-04-10	2017-06-20	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP587353.1	PP587353.1		2024-04-10	2017-06-13	970.0	1070.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP587343.1	PP587343.1		2024-04-10	2016-08-01	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP587342.1	PP587342.1		2024-04-10	2016-06-01	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP346770.1	PP346770.1		2024-03-01	2010-05-13	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP346769.1	PP346769.1		2024-03-01	2010-05-20	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP346767.1	PP346767.1		2024-03-01	2010-06-08	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PP346764.1	PP346764.1		2024-03-01	2012-04-24	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP346760.1	PP346760.1		2024-03-01	2012-06-19	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP346738.1	PP346738.1		2024-03-01	2010-08-17	970.0	1070.0	+	101.0	False	0.0	low	2.0	low	0.0	low	low	True
+PIV3_HN	PP346737.1	PP346737.1		2024-03-01	2014-04-01	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP346694.1	PP346694.1		2024-03-01	2011-04-12	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334347.1	PP334347.1		2024-05-01	2015-06	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334344.1	PP334344.1		2024-05-01	2015-06	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334337.1	PP334337.1		2024-05-01	2015-05	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334325.1	PP334325.1		2024-05-01	2014-06	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334318.1	PP334318.1		2024-05-01	2013-06	7755.0	7855.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334305.1	PP334305.1		2024-05-01	2013-04	7757.0	7857.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PP334304.1	PP334304.1		2024-05-01	2013-04	7767.0	7867.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	PP334300.1	PP334300.1		2024-05-01	2013-02	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334297.1	PP334297.1		2024-05-01	2012-11	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334296.1	PP334296.1		2024-05-01	2012-11	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	PP334292.1	PP334292.1		2024-05-01	2012-11	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OZ470142.1			2026-05-14	2024-04-18					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	OZ470126.1			2026-05-14	2024-06-03					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	OZ373465.1	OZ373465.1		2025-12-02	2024-05-21	7775.0	7875.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OZ373427.1	OZ373427.1		2025-12-02	2024-05-28	7775.0	7875.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OZ373419.1	OZ373419.1		2025-12-02	2024-04-03	7775.0	7875.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OZ035188.1	OZ035188.1		2024-04-22		7749.0	7849.0	+	101.0	False	0.0	low	0.0	low	0.0	low	low	True
+PIV3_HN	OY758983.1	OY758983.1		2023-11-08	2023	7889.0	7989.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	OY757790.1			2023-11-06	2021-07-26					False		no_match		no_match		no_match	no_match	False
+PIV3_HN	OY757682.1	OY757682.1		2023-11-06	2021-07-16	7889.0	7989.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	OY757615.1	OY757615.1		2023-11-06	2022-06-04	7889.0	7989.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	OR416990.1	OR416990.1		2023-08-16	2010	7775.0	7875.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	OR189483.1	OR189483.1		2023-12-31	2023-05-06	1043.0	1143.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	OR189474.1	OR189474.1		2023-12-31	2022-04-15	1043.0	1143.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	OR189453.1	OR189453.1		2023-12-31	2023-04-21	1043.0	1143.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OR189445.1	OR189445.1		2023-12-31	2023-04-15	1043.0	1143.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OR189440.1	OR189440.1		2023-12-31	2023-04-12	1043.0	1143.0	+	101.0	False	0.0	low	2.0	low	1.0	high	high	False
+PIV3_HN	OR189419.1	OR189419.1		2023-12-31	2023-03-10	1043.0	1143.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	OR189407.1	OR189407.1		2023-12-31	2022-09-26	1043.0	1143.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ981808.1	OQ981808.1		2024-09-06	2018-05-24	7724.0	7824.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ981780.1	OQ981780.1		2024-09-06	2019-04-26	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ981766.1	OQ981766.1		2024-09-06	2020-03-20	7724.0	7824.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ981757.1	OQ981757.1		2024-09-06	2019-12-10	7715.0	7815.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ981736.1	OQ981736.1		2024-09-06	2019-05-13	7703.0	7803.0	+	101.0	False	0.0	low	1.0	low	1.0	low	low	True
+PIV3_HN	OQ981735.1	OQ981735.1		2024-09-06	2019-05-09	7724.0	7824.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ981728.1	OQ981728.1		2024-09-06	2017-12-01	7720.0	7820.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	OQ981718.1	OQ981718.1		2024-09-06	2016-03-07	7720.0	7820.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ848557.1	OQ848557.1		2023-05-16	2011-05	7710.0	7810.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ848517.1	OQ848517.1		2023-05-16	2011-04	7755.0	7855.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OQ785280.1	OQ785280.1		2023-05-15	2022	7764.0	7864.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	ON492093.1	ON492093.1		2023-02-15		220.0	320.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	ON492084.1	ON492084.1		2023-02-15		220.0	320.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	ON492078.1	ON492078.1		2023-02-15		220.0	320.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	ON492076.1	ON492076.1		2023-02-15		220.0	320.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	ON492061.1	ON492061.1		2023-02-15		220.0	320.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	ON385821.1			2022-08-15	2021-09-13					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385805.1			2022-08-15	2021-09-04					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385804.1			2022-08-15	2021-09-04					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385788.1			2022-08-15	2021-09-13					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385740.1			2022-08-15	2018-05-22					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385739.1			2022-08-15	2018-05-22					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385733.1			2022-08-15	2018-05-15					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385726.1			2022-08-15	2018-04-30					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385722.1			2022-08-15	2018-04-23					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385720.1			2022-08-15	2018-04-23					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385718.1			2022-08-15	2018-04-17					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385702.1			2022-08-15	2018-05-28					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385691.1			2022-08-15	2018-05-11					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385682.1			2022-08-15	2018-04-23					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385674.1			2022-08-15	2018-04-02					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385668.1			2022-08-15	2019-11-12					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385649.1			2022-08-15	2019-05-28					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385638.1			2022-08-15	2019-03-18					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385627.1			2022-08-15	2021-09-14					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385614.1			2022-08-15	2021-09-07					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385609.1			2022-08-15	2021-09-07					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385606.1			2022-08-15	2021-09-04					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385601.1			2022-08-15	2021-08-17					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	ON385593.1			2022-08-15	2021-09-10					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	OM240917.1	OM240917.1		2022-06-28	2021-08	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	OM240909.1	OM240909.1		2022-06-28	2019-08	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MZ326142.1	MZ326142.1		2023-02-14	2018	7682.0	7782.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW880966.1	MW880966.1		2022-09-04	2016	673.0	773.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MW880935.1	MW880935.1		2022-09-04	2016	673.0	773.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654367.1	MW654367.1		2021-08-24	2019-02-14	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654353.1	MW654353.1		2021-08-24	2018-10-22	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654351.1	MW654351.1		2021-08-24	2018-10-04	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MW654341.1	MW654341.1		2021-08-24	2018-06-04	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654325.1	MW654325.1		2021-08-24	2017-10-20	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654303.1	MW654303.1		2021-08-24	2016-12-02	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654299.1	MW654299.1		2021-08-24	2015-11-13	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MW654298.1	MW654298.1		2021-08-24	2015-11-09	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654295.1	MW654295.1		2021-08-24	2015-11-05	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654294.1	MW654294.1		2021-08-24	2015-10-13	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MW654293.1	MW654293.1		2021-08-24	2015-09-07	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654283.1	MW654283.1		2021-08-24	2015-01-05	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW654270.1	MW654270.1		2021-08-24	2014-10-14	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MW645234.1	MW645234.1		2021-08-24	2017-01-09	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MW575654.1	MW575654.1		2021-06-29	2014	7667.0	7767.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489456.1	MT489456.1		2020-08-22	2016-06	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489450.1	MT489450.1		2020-08-22	2016-06	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489448.1	MT489448.1		2020-08-22	2016-05	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489438.1	MT489438.1		2020-08-22	2016-01	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489437.1	MT489437.1		2020-08-22	2016-01	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489435.1	MT489435.1		2020-08-22	2016-01	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489434.1	MT489434.1		2020-08-22	2015-12	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489432.1	MT489432.1		2020-08-22	2015-11	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489429.1	MT489429.1		2020-08-22	2015-12	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489425.1	MT489425.1		2020-08-22	2015-11	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489420.1	MT489420.1		2020-08-22	2015-05	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489415.1	MT489415.1		2020-08-22	2015-04	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489408.1	MT489408.1		2020-08-22	2015-03	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489402.1	MT489402.1		2020-08-22	2014-09	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MT489399.1	MT489399.1		2020-08-22	2014-08	262.0	362.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MN116679.1	MN116679.1		2019-12-09	2010-09-09	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	2.0	high	high	False
+PIV3_HN	MN116652.1	MN116652.1		2019-12-09	2011-04-14	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MN116650.1	MN116650.1		2019-12-09	2011-03-14	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MK679533.1	MK679533.1		2020-12-31	2017-07-11	7775.0	7875.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MK679531.1	MK679531.1		2020-12-31	2017-12-12	7775.0	7875.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MK167037.1	MK167037.1		2019-01-09	2010	7720.0	7820.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH828702.1	MH828702.1		2022-04-16	2014-12-22	7755.0	7855.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH828700.1	MH828700.1		2022-04-16	2015-06-17	7755.0	7855.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH699958.1			2018-09-11	2017-07-13					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MH699954.1			2018-09-11	2017-07-05					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MH699944.1			2018-09-11	2017-07-13					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MH699943.1			2018-09-11	2017-07-31					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MH699939.1			2018-09-11	2017-07-04					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MH699936.1			2018-09-11	2017-06-24					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MH684364.1	MH684364.1		2019-03-20	2018-07-04	223.0	323.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH684347.1	MH684347.1		2019-03-20	2018	223.0	323.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH684335.1	MH684335.1		2019-03-20	2018	223.0	323.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH678689.1	MH678689.1		2018-09-11	2012-12	7749.0	7849.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MH678683.1	MH678683.1		2018-09-11	2014-11	7749.0	7849.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH411617.1	MH411617.1		2018-11-06	2017-04-24	7775.0	7875.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MH006679.1	MH006679.1		2018-05-17	2010-03-17	7701.0	7801.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH006669.1			2018-05-17	2010-04-06					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MH006667.1			2018-05-17	2010-03-24					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MH006650.1	MH006650.1		2018-05-17	2010-01-04	1084.0	1184.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MH006648.1	MH006648.1		2018-05-17	2009-11-10	1084.0	1184.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MG773276.1	MG773276.1		2018-07-14	2017-07-19	7690.0	7790.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MF973187.1	MF973187.1		2017-12-06	2011	7705.0	7805.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MF973186.1	MF973186.1		2017-12-06	2011	7708.0	7808.0	+	101.0	False	0.0	low	2.0	high	0.0	low	high	False
+PIV3_HN	MF973177.1	MF973177.1		2017-12-06	2011	7697.0	7797.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MF973175.1	MF973175.1		2017-12-06	2011	7680.0	7780.0	+	101.0	False	1.0	low	2.0	low	0.0	low	moderate	False
+PIV3_HN	MF554725.1	MF554725.1		2017-09-12	2009	7730.0	7830.0	+	101.0	False	1.0	high	1.0	low	0.0	low	high	False
+PIV3_HN	MF166750.1	MF166750.1		2017-06-20	2015	7710.0	7810.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MF166683.1			2018-03-18						False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MF166679.1			2018-03-18						False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	MF118146.1	MF118146.1		2017-06-20	2015	7637.0	7737.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MF118145.1	MF118145.1		2017-06-20	2015	7572.0	7672.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	MF034894.1	MF034894.1		2017-06-14	2016-06-01	7767.0	7867.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	MF034891.1	MF034891.1		2017-06-14	2016-06-04	7765.0	7865.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	M14932.1			1993-08-02						False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC922678.1	LC922678.1		2026-03-25	2025	7769.0	7869.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC922647.1	LC922647.1		2026-03-25	2025	7767.0	7867.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC756944.1	LC756944.1		2023-06-09	2019-07-06	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC756936.1	LC756936.1		2023-06-09	2017-06-21	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC756932.1	LC756932.1		2023-06-09	2015-07-01	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC756931.1	LC756931.1		2023-06-09	2015-05-27	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC756927.1	LC756927.1		2023-06-09	2018-06-19	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC720875.1	LC720875.1		2022-07-30	2018	7747.0	7847.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC710450.1	LC710450.1		2022-05-19	2017	495.0	595.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC710443.1	LC710443.1		2022-05-19	2021	495.0	595.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	LC710440.1	LC710440.1		2022-05-19	2021	495.0	595.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	LC486655.1	LC486655.1		2020-01-21	2018	534.0	634.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC486654.1	LC486654.1		2020-01-21	2018	534.0	634.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	LC486650.1	LC486650.1		2020-01-21	2018	534.0	634.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC486607.1	LC486607.1		2020-01-21	2012	534.0	634.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC486601.1	LC486601.1		2020-01-21	2012	534.0	634.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC373430.1			2021-02-23	2009					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373417.1			2021-02-23	1999					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373414.1			2021-02-23	2016					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373412.1			2021-02-23	2013					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373411.1			2021-02-23	2015					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373397.1			2021-02-23	2017					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373375.1			2021-02-23	2004					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373365.1			2021-02-23	2014					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373358.1			2021-02-23	2009					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373354.1			2021-02-23	2008					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373352.1			2021-02-23	2008					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373342.1			2021-02-23	2007					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373341.1			2021-02-23	2007					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373340.1			2021-02-23	2007					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC373338.1			2021-02-23	2006					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC316018.1	LC316018.1		2018-02-10	2013-06-26	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	LC189447.1			2018-04-13	2011-08-30					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC189413.1			2018-04-13	2010-12-07					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC189407.1			2018-04-13	2010-11-30					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC189406.1			2018-04-13	2010-11-22					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC189394.1			2018-04-13	2010-09-07					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC189384.1			2018-04-13	2010-08-24					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	LC102232.1	LC102232.1		2016-12-02	2015-06-10	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	LC076610.1			2015-09-02						False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KY986642.1	KY986642.1		2017-05-16	2010	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY973574.1	KY973574.1		2017-05-16	2010	7705.0	7805.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY973564.1	KY973564.1		2017-05-16	2015	7703.0	7803.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KY973560.1	KY973560.1		2017-05-16	2015	7718.0	7818.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY973550.1	KY973550.1		2017-05-16	2015	7753.0	7853.0	+	101.0	False	0.0	low	2.0	low	1.0	low	moderate	False
+PIV3_HN	KY933415.1	KY933415.1		2017-05-16	2015	7738.0	7838.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY933414.1	KY933414.1		2017-05-16	2015	7752.0	7852.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY933406.1	KY933406.1		2017-05-16	2015	7736.0	7836.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY779607.1	KY779607.1		2017-04-15	2015	7725.0	7825.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY779604.1	KY779604.1		2017-04-15	2015	7718.0	7818.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY779601.1	KY779601.1		2017-04-15	2015	7735.0	7835.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY684756.1	KY684756.1		2017-03-26	2017	7719.0	7819.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KY684753.1	KY684753.1		2017-03-26	2009	7729.0	7829.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY684750.1	KY684750.1		2017-03-26	2009	7734.0	7834.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY674938.1	KY674938.1		2017-03-29	2009	7720.0	7820.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY674933.1	KY674933.1		2017-03-29	2009	7722.0	7822.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY674931.1	KY674931.1		2017-03-29	2009	7720.0	7820.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KY648988.1			2017-10-02	2016					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KY618187.1			2017-05-31	2016					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KY618179.1			2017-05-31	2016					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KY618174.1			2017-05-31	2016					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KY618173.1			2017-05-31	2016					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KY369869.1	KY369869.1		2017-01-15	2016	7724.0	7824.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KY355147.1	KY355147.1		2017-10-28	2015-04	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX912821.1	KX912821.1		2018-10-12	2014-05-19	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX912811.1	KX912811.1		2018-10-12	2014-01-20	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX912778.1	KX912778.1		2018-10-12	2012-12-19	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX912763.1	KX912763.1		2018-10-12	2012-05-21	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KX912761.1	KX912761.1		2018-10-12	2012-05-16	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX912750.1	KX912750.1		2018-10-12	2012-03-23	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX912749.1	KX912749.1		2018-10-12	2012-03-21	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KX467956.1	KX467956.1		2017-06-08	2015-05-22	223.0	323.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX467949.1	KX467949.1		2017-06-08	2014-11-18	223.0	323.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX467947.1	KX467947.1		2017-06-08	2014-11-11	223.0	323.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KX467935.1	KX467935.1		2017-06-08	2012-10-26	223.0	323.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX467927.1	KX467927.1		2017-06-08	2013-10-16	223.0	323.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX467925.1	KX467925.1		2017-06-08	2013-08-13	223.0	323.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KX467896.1	KX467896.1		2017-06-08	2013-11-15	2900.0	3000.0	+	101.0	False	0.0	low	1.0	low	1.0	low	low	True
+PIV3_HN	KX467887.1	KX467887.1		2017-06-08	2011-04-25	2900.0	3000.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796535.1			2016-08-16	2015-04-06					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796533.1			2016-08-16	2015-03-31					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796532.1			2016-08-16	2015-03-30					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796526.1			2016-08-16	2015-03-11					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796504.1			2016-08-16	2014-08-23					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796501.1			2016-08-16	2014-08-08					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796500.1			2016-08-16	2014-07-31					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796486.1			2016-08-16	2014-06-04					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796483.1			2016-08-16	2014-05-23					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796476.1			2016-08-16	2014-04-27					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796473.1			2016-08-16	2014-04-14					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796464.1			2016-08-16	2014-02-26					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KT796461.1	KT796461.1		2016-08-16	2015-05-04	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT796459.1	KT796459.1		2016-08-16	2015-04-12	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796436.1	KT796436.1		2016-08-16	2015-03-24	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796430.1	KT796430.1		2016-08-16	2015-01-28	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT796427.1	KT796427.1		2016-08-16	2015-01-14	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT796425.1	KT796425.1		2016-08-16	2014-12-29	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796415.1	KT796415.1		2016-08-16	2014-10-14	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796407.1	KT796407.1		2016-08-16	2014-08-08	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796394.1	KT796394.1		2016-08-16	2014-07-01	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796390.1	KT796390.1		2016-08-16	2014-06-02	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796382.1	KT796382.1		2016-08-16	2014-04-27	970.0	1070.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT796380.1	KT796380.1		2016-08-16	2014-04-14	970.0	1070.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KT766003.1	KT766003.1		2016-01-22	2009	445.0	545.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765998.1	KT765998.1		2016-01-22	2011	445.0	545.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765996.1	KT765996.1		2016-01-22	2009	445.0	545.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765995.1	KT765995.1		2016-01-22	2013	445.0	545.0	+	101.0	False	0.0	low	0.0	low	0.0	low	low	True
+PIV3_HN	KT765990.1	KT765990.1		2016-01-22	2012	445.0	545.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765987.1	KT765987.1		2016-01-22	2012	445.0	545.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765975.1	KT765975.1		2016-01-22	2012	445.0	545.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765943.1	KT765943.1		2016-01-22	2011	445.0	545.0	+	101.0	False	0.0	low	2.0	low	0.0	low	low	True
+PIV3_HN	KT765932.1	KT765932.1		2016-01-22	2012	445.0	545.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765925.1	KT765925.1		2016-01-22	2009	445.0	545.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765902.1	KT765902.1		2016-01-22	2012	445.0	545.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT765887.1	KT765887.1		2016-01-22	2010	445.0	545.0	+	101.0	False	1.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KT763052.1			2016-02-27						False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KP690789.1	KP690789.1		2015-05-13	2012-04-09	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KP690761.1	KP690761.1		2015-05-13	2012-08-31	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KP690760.1	KP690760.1		2015-05-13	2012-08-30	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KP690744.1	KP690744.1		2015-05-13	2011-07-26	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KP690740.1	KP690740.1		2015-05-13	2011-05-27	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KM190938.1	KM190938.1		2015-05-31	2012-02-21	7764.0	7864.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KJ672610.1	KJ672610.1		2014-05-14	2007-09-27	7693.0	7793.0	+	101.0	False	0.0	low	2.0	low	0.0	low	low	True
+PIV3_HN	KJ672607.1	KJ672607.1		2014-05-14	2007-09-23	7693.0	7793.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KJ672606.1	KJ672606.1		2014-05-14	2007-10-02	7693.0	7793.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KJ672599.1	KJ672599.1		2014-05-14	2010-03-29	7663.0	7763.0	+	101.0	False	0.0	low	2.0	low	1.0	high	high	False
+PIV3_HN	KJ672595.1	KJ672595.1		2014-05-14	2012-03-12	7668.0	7768.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KJ672594.1	KJ672594.1		2014-05-14	2009-04-11	7693.0	7793.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KJ672592.1	KJ672592.1		2014-05-14	2010-04-28	7387.0	7487.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KJ672589.1	KJ672589.1		2014-05-14	2010-07-19	7523.0	7623.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KJ672587.1	KJ672587.1		2014-05-14	2011-03-28	7693.0	7793.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KJ672582.1	KJ672582.1		2014-05-14	2011-03-25	7693.0	7793.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KJ672578.1	KJ672578.1		2014-05-14	2009-11-13	7661.0	7761.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KJ672568.1	KJ672568.1		2014-05-14	2010-08-20	7693.0	7793.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KJ672550.1			2014-05-14	2009-01-14					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KJ672546.1	KJ672546.1		2014-05-14	2007-10-15	7693.0	7793.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KJ187026.1			2014-11-24	2012-11-15					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KJ187022.1			2014-11-24	2012-10-25					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KF687355.2			2013-09-30	2011-02-24					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	KF687353.1	KF687353.1		2013-09-30	2010-06-24	7718.0	7818.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KF687352.1	KF687352.1		2013-09-30	2009-03-17	7514.0	7614.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KF687347.1	KF687347.1		2013-09-30	2006	7696.0	7796.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KF687341.2	KF687341.2		2013-09-30	2006-06-16	7688.0	7788.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KF687338.2	KF687338.2		2013-09-30	2010-09-27	7688.0	7788.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KF687331.2	KF687331.2		2013-09-30	2009-01-27	7272.0	7372.0	+	101.0	False	1.0	high	1.0	low	0.0	low	high	False
+PIV3_HN	KF600607.1	KF600607.1		2013-11-30	2010-06-08	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KF530235.1	KF530235.1		2013-09-14	2007	7753.0	7853.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	KF530233.1	KF530233.1		2013-09-14	2009-03-09	7755.0	7855.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KF530230.1	KF530230.1		2013-09-14	2007	7752.0	7852.0	+	101.0	False	0.0	low	0.0	low	0.0	low	low	True
+PIV3_HN	KF530229.1	KF530229.1		2013-09-14	2009	7755.0	7855.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	KF217150.1	KF217150.1		2013-09-30	2012-07-09	954.0	1054.0	+	101.0	False	1.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	JX131648.1	JX131648.1		2012-08-26	2009-01-18	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	JQ901413.1			2012-06-30	2011					False		no_match		no_match		no_match	not_assessable	False
+PIV3_HN	JQ268889.1	JQ268889.1		2012-11-01	2006-11	220.0	320.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	JQ268887.1	JQ268887.1		2012-11-01	2009-05	220.0	320.0	+	101.0	False	0.0	low	2.0	low	0.0	low	low	True
+PIV3_HN	JQ268881.1	JQ268881.1		2012-11-01	2007-02	220.0	320.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	JQ268868.1	JQ268868.1		2012-11-01	2009-02	220.0	320.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	GU732168.1	GU732168.1		2012-09-08	2009-08	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	GU732167.1	GU732167.1		2012-09-08	2009-08	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	GU732159.1	GU732159.1		2012-09-08	2009-06	970.0	1070.0	+	101.0	False	1.0	high	1.0	low	0.0	low	high	False
+PIV3_HN	GU732155.1	GU732155.1		2012-09-08	2009-04	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	GU732137.1	GU732137.1		2012-09-08	2008-09	970.0	1070.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623683.1	AB623683.1		2014-02-13	2009-07-01	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623681.1	AB623681.1		2014-02-13	2009-06-25	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623678.1	AB623678.1		2014-02-13	2009-06-13	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623665.1	AB623665.1		2014-02-13	2009-06-01	634.0	734.0	+	101.0	False	0.0	low	2.0	low	0.0	low	low	True
+PIV3_HN	AB623647.1	AB623647.1		2014-02-13	2009-05-18	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623638.1	AB623638.1		2014-02-13	2009-05-01	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623625.1	AB623625.1		2014-02-13	2008-09-12	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623624.1	AB623624.1		2014-02-13	2008-08-16	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623621.1	AB623621.1		2014-02-13	2008-08-12	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623614.1	AB623614.1		2014-02-13	2008-07-19	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623593.1	AB623593.1		2014-02-13	2008-06-09	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623580.1	AB623580.1		2014-02-13	2007-07-17	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623541.1	AB623541.1		2014-02-13	2006-05-24	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623515.1	AB623515.1		2014-02-13	2005-07-19	634.0	734.0	+	101.0	False	0.0	low	1.0	low	2.0	high	high	False
+PIV3_HN	AB623500.1	AB623500.1		2014-02-13	2005-07-04	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623497.1	AB623497.1		2014-02-13	2005-06-30	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623485.1	AB623485.1		2014-02-13	2005-06-15	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623479.1	AB623479.1		2014-02-13	2004-07-20	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623474.1	AB623474.1		2014-02-13	2004-07-01	634.0	734.0	+	101.0	False	0.0	low	1.0	low	0.0	low	low	True
+PIV3_HN	AB623466.1	AB623466.1		2014-02-13	2004-06-02	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623450.1	AB623450.1		2014-02-13	2003-04-28	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623447.1	AB623447.1		2014-02-13	2003-04-23	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623438.1	AB623438.1		2014-02-13	2002-07-03	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623434.1	AB623434.1		2014-02-13	2002-06-01	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623425.1	AB623425.1		2014-02-13	2002-05-21	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False
+PIV3_HN	AB623424.1	AB623424.1		2014-02-13	2002-05-14	634.0	734.0	+	101.0	False	0.0	low	1.0	low	1.0	high	high	False

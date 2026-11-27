@@ -1,0 +1,89 @@
+FluA 15plex FWD Matrix(M) WHO/CDC       gaccratcctgtcacctctgac  1
+FluA 15plex REV Matrix(M) WHO/CDC       agggcattytggacaaakcgtcta        3
+FluA 15plex Probe Matrix(M) WHO/CDC     tgcagtcctcgctcactgggcacg        1
+FluB 15plex FED Matrix(M) CDC   tcctcaaytcactcttcgagcg  0
+FluB 15plex REV Matrix(M) CDC   cggtgctcttgaccaaattgg   1
+FluB 15plex Probe Matrix(M) CDC ccaattcgagcagctgaaactgcggtg     0
+COVID19 UTR FWD 5'UTR   gttgcagccgatcatcagc     1
+COVID19 UTR REV 5'UTR   gacaaggctctccatcttacc   0
+COVID19 UTR Probe 5'UTR cggtcacacccggacgaaacctag        0
+COVID19 E FWD Envelope CM Coman et al   acaggtacgttaatagttaatagcgt      0
+COVID19 E REV Envelope CM Coman et al   atattgcagcagtacgcacaca  0
+COVID19 E Probe Envelope CM Coman et al acactagccatccttactgcgcttcg      0
+RSV A 15plex FWD N      ctcaatttcctcacttctccagtgt       2
+RSV A 15plex REV N      cttgattcctcggtgtacctctgt        0
+RSV A 15plex Probe N    tcccattatgcctaggccagcagca       1
+RSV B 15plex FWD N      ttcctaacttctcaagtgtggtccta      0
+RSV B 15plex REV N      tggtttcttgggcgtacctctatac       0
+RSV B 15plex Probe N    tcccattatgcctagacctgctgcattg    0
+ICA RP 15plex FWD Human ribonuclease P CDC      agatttggacctgcgagcg     1
+ICA RP 15plex REV Human ribonuclease P CDC      gagcggctgtctccacaagt    0
+ICA RP 15plex Probe Human ribonuclease P CDC    ttctgacctgaaggctctgcgcg 0
+H1 FluA H1 CDC FWD Hemagglutinin (pdmH1) CDC    gtgctataaacaccagyctcccatt       1
+H1 FluA H1 CDC REV Hemagglutinin (pdmH1) CDC    agaygggacattcctcaatcctg 2
+H1 FluA H1 CDC Probe Hemagglutinin (pdmH1) CDC  tggccagyctcaattttgtgcttttacata  1
+PARA1234 PIV1 15plex FWD Hemagglutinin-Neuraminidase Edin et al gttgtcaatgtcttaattcgtatcaataatt 0
+PARA1234 PIV1 15plex REV Hemagglutinin-Neuraminidase Edin et al gtagcctmccttcggcacctaa  0
+PARA1234 PIV1 15plex Probe Hemagglutinin-Neuraminidase Edin et al       taggccaaagattgttgtcgagactattccaa        0
+PARA1234 PIV2 15plex FWD Hemagglutinin-Neuraminidase Edin et al gcatttccaatcttcaggactatga       0
+PARA1234 PIV2 15plex REV Hemagglutinin-Neuraminidase Edin et al acctcctggtatagcagtgactgaac      0
+PARA1234 PIV2 15plex Probe Hemagglutinin-Neuraminidase Edin et al       ccatttacctaagtgatggaatcaatcgcaaa        1
+PARA1234 PIV3 15plex FWD Hemagglutinin-Neuraminidase Edin et al ccagggatataytayaaaggcaaaa       0
+PARA1234 PIV3 15plex REV Hemagglutinin-Neuraminidase Edin et al ccgggrcacccagttgtg      0
+PARA1234 PIV3 15plex Probe Hemagglutinin-Neuraminidase Edin et al       tggrtgttcaagacctccatayccgagaaa  0
+PARA1234 PIV4 15plex FWD Hemagglutinin-Neuraminidase Edin et al cagayaacatcaatcgccttacaaa       0
+PARA1234 PIV4 15plex REV Hemagglutinin-Neuraminidase Edin et al tgtacctatgactgccccaaara 0
+PARA1234 PIV4 15plex Probe Hemagglutinin-Neuraminidase Edin et al       ccmatcacaagctcagaaatycaaagtcgt  1
+ADENO AdV 15plex FWD Hexon Heim et al   gccccagtggtcttacatgcacatc       0
+ADENO AdV 15plex REV Hexon Heim et al   gccacggtggggtttctaaactt 0
+ADENO AdV 15plex Probe Hexon Heim et al tgcaccagacccgggctcaggtactccga   0
+IC B RP 15plex FWD      agatttggacctgcgagcg     1
+IC B RP 15plex REV      gagcggctgtctccacaagt    0
+IC B RP 15plex Probe    ttctgacctgaaggctctgcgcg 0
+H3 FLUA H3 CDC FWD HA CDC       aagcattccyaatgacaaacc   1
+H3 FLUA H3 CDC REV HA CDC       attgcrccraatatgcctctagt 0
+H3 FLUA H3 CDC Probe HA CDC     caggatcacatatgggscctgtcccag     1
+HMPV hMPV 15plex FWD N Malhotra et al   catcaggtaatatcccacaaaatcag      0
+HMPV hMPV 15plex REV N Malhotra et al   gtgaatattaaggcacctacacataataara 0
+HMPV hMPV 15plex Probe N Malhotra et al tcagcaccagacacac        1
+RHINO/ENTERO Rh1 FWD 5'UTR      ggtgtgaagactcgcatg      0
+RHINO/ENTERO Rh4 FWD 5'UTR Flight et al gacarggtgtgaagagcc      1
+RHINO/ENTERO EV2 FWD 10.1186/s12985-022-01798-y ggtgtgaagagcctattgagct  0
+RHINO/ENTERO RhEV REV 10.1186/s12985-022-01798-y        gaaacacggacacccaaagta   0
+RHINO/ENTERO Rh Probe 10.1186/s12985-022-01798-y        tcctccggcccctgaatg      0
+CORONA Corona OC43 FWD N(for all) PMC7108440    ccttcctgagccttcaatatagtaacc     0
+CORONA Corona OC43 REV PMC7108440       cgatgaggctattccgactaggt 1
+CORONA Corona OC43 Probe PMC7108440     tccgcctggcacggtactccct  0
+CORONA Corona 229E FWD PMC7108440       cagtcaaatgggctgatgca    0
+CORONA Corona 229E REV PMC7108440       aaagggctataaagagaataaggtattct   2
+CORONA Corona 229E Probe PMC7108440     ccctgacgaccacgttgtggttca        0
+CORONA NL63 FWD1 Li-Jin et al   aggaccttaaattcagacaacgttct      0
+CORONA NL63 REV1 Li-Jin et al   gattacgtttgcgattaccaagact       0
+CORONA NL63 Probe1 PHOL taacagttttagcaccttccttagcaacccaaaca     0
+CORONA Corona NL61 FWD2 gggtaataaagatgagcagattg 0
+CORONA Corona NL61 REV2 ggtccttatgaggtccagta    0
+CORONA Corona NL61 Probe2 Li-Jin et al  cgcatacgccaacgctcttgaaca        0
+CORONA Corona HKU-1 FWD tcctactaytcaagaagctatcc 1
+CORONA Corona HKU-1 REV aatgaacgattattgggtccac  0
+CORONA Corona HKU-1 Probe       tycgcctggtacgattttgcctca        2
+IC C RP 15plex FWD      agatttggacctgcgagcg     1
+IC C RP 15plex REV      gagcggctgtctccacaag     0
+IC C RP 15plex Probe    ttctgacctgaaggctctgcgcg 0
+H1pdm-169-F A(H1)pdm09 HA gene  aaactatgcaaactaagaggggt 1
+H1pdm-297-R A(H1)pdm09 HA gene  tgtttccacaatgtaggacca   1
+H1pdm-244-P A(H1)pdm09 HA gene  ccagagtgtgaatcactctccaca        1
+H3-266-F A(H3) HA gene  accctcagtgtgatggctttcaaa        0
+H3-373-R A(H3) HA gene  taagggaggcataatccggcacat        0
+H3-315-P A(H3) HA gene  acgaagcaaagcctacagcaactgtt      0
+H3-666-F A(H3) HA gene  gcacagggaatctaattgctcc  0
+H3-911-R A(H3) HA gene  atgcttccatttggagtgatgcattc      0
+H3-732P2 A(H3) HA gene  gatcagatgcacccattggcaaatgc      0
+Revised H3 For  aagcattccmaatgacaaacc   1
+Revised H3 Rev  catycctgttgccaatttcag   0
+Revised H3 Probe        caggatcacatayggggcmtgtcccag     1
+H3h-1070Fw      atggttgggagggaatg       1
+H3h-1167Rv      tgctgcttgagtgctt        0
+H3h-1144dProbe  ctgctgcttgtcctcttccct   1
+N2h-1150bFw     gtccaaccctaagtccaa      0
+N2h-1344Rv      gccacaaaacacaacaatac    0
+N2h-1290Probe   cttccccttatcaactccaca   0

@@ -1,0 +1,4 @@
+clade	assessable	coverage_pct	ci_low_pct	ci_high_pct	main_failure	subtypes	years	examples
+C1	15	0.0	0.0	20.4	fwd (15), rev (2)		2022-2025	PX921728.1; PV353969.1; PV218036.1
+C2	54	16.7	9.0	28.7	aggregate mismatches (38), rev (5)		2003-2024	PZ317175.1; PV218035.1; PX443962.1
+C3	123	0.8	0.1	4.5	fwd (121), rev (3)		1983-2025	OZ414740.1; OZ412847.1; LC880203.1

@@ -1,0 +1,6 @@
+clade	assessable	coverage_pct	ci_low_pct	ci_high_pct	main_failure	subtypes	years	examples
+C1	18	16.7	5.8	39.2	probe (15), fwd (1)		2021-2023	PX360927.1; PX360915.1; PX360905.1
+C2	14	35.7	16.3	61.2	probe (9)		2005-2021	LC817394.1; OQ981798.1; OQ981807.1
+C3	21	0.0	0.0	15.5	probe (21), fwd (1)		2004-2019	MW052041.1; PP334359.1; KY684756.1
+C4	27	3.7	0.7	18.3	probe (26), rev (1)		2002-2014	KT796407.1; KT796404.1; KF217156.1
+C5	12	33.3	13.8	60.9	probe (8)		2012-2014	MW654280.1; MW654281.1; MW654277.1

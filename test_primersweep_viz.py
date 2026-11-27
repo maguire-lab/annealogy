@@ -8,8 +8,7 @@ import pandas as pd
 import pytest
 from Bio import Phylo
 
-import primersweep as ps
-import primersweep_viz as viz
+from primersweep import lineage, plotting, scoring, summary
 
 
 def _results(n_per_year=12):
@@ -17,7 +16,7 @@ def _results(n_per_year=12):
     rows = []
     for year in range(2015, 2021):
         for i in range(n_per_year):
-            risk = rng.choice(["low", "low", "moderate", "high", "no_match", ps.NOT_ASSESSABLE])
+            risk = rng.choice(["low", "low", "moderate", "high", "no_match", scoring.NOT_ASSESSABLE])
             amplified = risk in ("low", "moderate", "high")
             rows.append({
                 "pair_id": "FluA", "genome_id": f"g{year}_{i}",
@@ -29,12 +28,12 @@ def _results(n_per_year=12):
                 "probe_risk": "low" if amplified else "no_match",
             })
     df = pd.DataFrame(rows)
-    df["year"] = pd.array([ps.collection_year(d) for d in df["collection_date"]], dtype="Int64")
+    df["year"] = pd.array([summary.collection_year(d) for d in df["collection_date"]], dtype="Int64")
     return df
 
 
 def test_plot_temporal_writes_png(tmp_path):
-    paths = viz.plot_temporal(_results(), tmp_path / "out")
+    paths = plotting.plot_temporal(_results(), tmp_path / "out", min_n=10)
     assert paths == [tmp_path / "out_FluA_temporal.png"]
     assert paths[0].stat().st_size > 10_000
 
@@ -42,7 +41,7 @@ def test_plot_temporal_writes_png(tmp_path):
 def test_plot_temporal_no_dates(tmp_path):
     df = _results()
     df["year"] = pd.array([None] * len(df), dtype="Int64")
-    assert viz.plot_temporal(df, tmp_path / "out") == []
+    assert plotting.plot_temporal(df, tmp_path / "out", min_n=10) == []
 
 
 def _toy_tree():
@@ -62,7 +61,7 @@ def _toy_df():
 
 
 def test_poor_clades_finds_failing_lineage():
-    clades = viz.poor_clades(_toy_tree(), _toy_df(), min_clade=3, poor_coverage=50)
+    clades = lineage.poor_clades(_toy_tree(), _toy_df(), min_clade=3, poor_coverage=50)
     assert len(clades) == 1
     c = clades[0]
     assert c["_tips"] == {"b1", "b2", "b3", "b4"}
@@ -73,18 +72,33 @@ def test_poor_clades_finds_failing_lineage():
 
 
 def test_poor_clades_respects_min_size():
-    assert viz.poor_clades(_toy_tree(), _toy_df(), min_clade=5, poor_coverage=50) == []
+    assert lineage.poor_clades(_toy_tree(), _toy_df(), min_clade=5, poor_coverage=50) == []
+
+
+def test_branch_states_shared_risk_or_none():
+    tree = _toy_tree()
+    risk_of = _toy_df().set_index("genome_id")["overall_risk"].to_dict()
+    states = plotting.branch_states(tree, risk_of)
+    a_clade, b_clade = tree.root.clades
+    assert states[id(a_clade)] == "low"
+    assert states[id(b_clade)] is None
+    assert states[id(tree.root)] is None
+    tips = {t.name: states[id(t)] for t in tree.get_terminals()}
+    assert tips == risk_of
+    # a tip without a call makes its ancestors mixed
+    del risk_of["a1"]
+    assert plotting.branch_states(tree, risk_of)[id(a_clade)] is None
 
 
 def test_plot_tree_writes_png(tmp_path):
     tree = _toy_tree()
-    clades = viz.poor_clades(tree, _toy_df(), min_clade=3, poor_coverage=50)
+    clades = lineage.poor_clades(tree, _toy_df(), min_clade=3, poor_coverage=50)
     path = tmp_path / "tree.png"
-    viz.plot_tree(tree, "p", _toy_df(), clades, path)
+    plotting.plot_tree(tree, "p", _toy_df(), clades, path)
     assert path.stat().st_size > 5_000
 
 
-@pytest.mark.skipif(viz.find_mashtree() is None, reason="mashtree not installed")
+@pytest.mark.skipif(lineage.find_mashtree() is None, reason="mashtree not installed")
 def test_build_mashtree_groups_related_genomes(tmp_path):
     rng = random.Random(0)
     rand = lambda n: "".join(rng.choice("ACGT") for _ in range(n))
@@ -99,7 +113,8 @@ def test_build_mashtree_groups_related_genomes(tmp_path):
     fna.write_text("".join(f">{k}\n{v}\n" for k, v in seqs.items()))
     genome_accs = {k.split(".")[0]: [k] for k in seqs}
 
-    tree = viz.build_mashtree(genome_accs, fna, tmp_path / "tree", viz.find_mashtree())
+    tree = lineage.build_mashtree(genome_accs, fna, tmp_path / "tree", lineage.find_mashtree(),
+                                   threads=1)
     assert {t.name for t in tree.get_terminals()} == set(genome_accs)
     # after midpoint rooting the two lineages are the root's two children
     groups = [{t.name[0] for t in c.get_terminals()} for c in tree.root.clades]
@@ -119,7 +134,7 @@ def test_poor_clades_splits_mixed_clade():
         "collection_date": "2024", "year": 2024,
         "fwd_risk": "high" if r == "high" else "low", "rev_risk": "low", "probe_risk": "low",
     } for g, r in risks.items()])
-    [clade] = viz.poor_clades(tree, df, min_clade=3, poor_coverage=50)
+    [clade] = lineage.poor_clades(tree, df, min_clade=3, poor_coverage=50)
     assert clade["_tips"] == {f"b{i}" for i in range(1, 7)}
     assert clade["coverage_pct"] == 0.0
 
@@ -128,5 +143,5 @@ def test_poor_clades_attributes_aggregate_mismatches():
     # moderate genomes whose oligos are each low risk: >=3 mismatches in total
     df = _toy_df()
     df.loc[df["genome_id"].str.startswith("b"), ["overall_risk", "fwd_risk"]] = ["moderate", "low"]
-    [c] = viz.poor_clades(_toy_tree(), df, min_clade=3, poor_coverage=50)
+    [c] = lineage.poor_clades(_toy_tree(), df, min_clade=3, poor_coverage=50)
     assert c["main_failure"] == "aggregate mismatches (4)"
