@@ -33,7 +33,9 @@ def _results(n_per_year=12):
 
 
 def test_plot_temporal_writes_png(tmp_path):
-    paths = plotting.plot_temporal(_results(), tmp_path / "out", min_n=10)
+    paths = plotting.plot_temporal(_results(), tmp_path / "out", min_n=10,
+                                   taxon_name="Influenza A virus",
+                                   genome_set="from all available up to 2026-11-27")
     assert paths == [tmp_path / "out_FluA_temporal.png"]
     assert paths[0].stat().st_size > 10_000
 
@@ -41,7 +43,34 @@ def test_plot_temporal_writes_png(tmp_path):
 def test_plot_temporal_no_dates(tmp_path):
     df = _results()
     df["year"] = pd.array([None] * len(df), dtype="Int64")
-    assert plotting.plot_temporal(df, tmp_path / "out", min_n=10) == []
+    assert plotting.plot_temporal(df, tmp_path / "out", min_n=10,
+                                  taxon_name="Influenza A virus",
+                                  genome_set="from all available up to 2026-11-27") == []
+
+
+@pytest.mark.parametrize("fraction, released_after, label", [
+    (None, None, "from all available up to 2026-11-27"),
+    (None, "2020-01-01", "from all available released 2020-01-01 to 2026-11-27"),
+    (0.1, None, "from a random 10% subset of all available up to 2026-11-27"),
+    (0.125, "2020-01-01",
+     "from a random 12.5% subset of all available released 2020-01-01 to 2026-11-27"),
+])
+def test_genome_set_label(fraction, released_after, label):
+    assert plotting.genome_set_label(fraction, released_after, "2026-11-27") == label
+
+
+def test_temporal_title():
+    assert plotting.temporal_title("FluA", 3278, "Influenza A virus", "from all available") == \
+        "FluA: PCR coverage over time (3,278 assessable Influenza A virus genomes, from all available)"
+
+
+def test_temporal_title_splits_long_titles():
+    label = plotting.genome_set_label(0.1, "2020-01-01", "2026-11-27")
+    title = plotting.temporal_title("PIV3_HN", 3278, "Human respirovirus 3", label)
+    assert title.split("\n") == [
+        "PIV3_HN: PCR coverage over time (3,278 assessable Human respirovirus 3 genomes,",
+        "from a random 10% subset of all available released 2020-01-01 to 2026-11-27)",
+    ]
 
 
 def _toy_tree():
@@ -94,7 +123,8 @@ def test_plot_tree_writes_png(tmp_path):
     tree = _toy_tree()
     clades = lineage.poor_clades(tree, _toy_df(), min_clade=3, poor_coverage=50)
     path = tmp_path / "tree.png"
-    plotting.plot_tree(tree, "p", _toy_df(), clades, path)
+    plotting.plot_tree(tree, "p", _toy_df(), clades, path,
+                       taxon_name="Influenza A virus", poor_coverage=50)
     assert path.stat().st_size > 5_000
 
 

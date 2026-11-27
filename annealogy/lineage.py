@@ -165,7 +165,8 @@ def _describe_clade(rows: pd.DataFrame, low: int, n: int, idx: int) -> dict:
 
 def lineage_tree(df: pd.DataFrame, metadata: dict[str, dict], genomes_fna: Path,
                  workdir: Path, prefix: Path, tree_size: int, seed: Optional[int],
-                 min_clade: int, poor_coverage: float, *, threads: int) -> None:
+                 min_clade: int, poor_coverage: float, *, threads: int,
+                 taxon_name: str) -> None:
     """Build a mashtree of assessable genomes and report poorly covered clades."""
     mashtree = find_mashtree()
     if mashtree is None:
@@ -209,5 +210,6 @@ def lineage_tree(df: pd.DataFrame, metadata: dict[str, dict], genomes_fna: Path,
             click.echo(f"\n=== {pair_id}: no clades with coverage < {poor_coverage:g}% ===")
         report.to_csv(f"{prefix}_{name}_poor_clades.tsv", sep="\t", index=False)
         path = Path(f"{prefix}_{name}_tree.png")
-        plot_tree(tree, pair_id, pair_df, clades, path)
+        plot_tree(tree, pair_id, pair_df, clades, path,
+                  taxon_name=taxon_name, poor_coverage=poor_coverage)
         logger.info(f"Tree plot written to {path}")

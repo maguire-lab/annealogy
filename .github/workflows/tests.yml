@@ -1,0 +1,22 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:  # run by publish.yml before uploading a release
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # pixi.lock is not committed, so environments are solved fresh on each
+      # run (and setup-pixi skips caching)
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          environments: default tree
+
+      - name: Run tests
+        run: pixi run test

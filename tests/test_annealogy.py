@@ -1,6 +1,8 @@
 """Unit tests for annealogy."""
 
+import datetime
 import json
+import os
 import random
 import shutil
 import subprocess
@@ -577,7 +579,10 @@ def test_summarise_results_no_dates(capsys):
 
 SUMMARY = [
     {"accession": "CY1.1", "release_date": "2019-05-06T00:00:00Z",
-     "segment": "4", "isolate": {"name": "A/x/1", "collection_date": "2018-12"}},
+     "segment": "4", "isolate": {"name": "A/x/1", "collection_date": "2018-12"},
+     "virus": {"tax_id": 2955291, "organism_name": "Influenza A virus (A/x/1(H3N2))",
+               "lineage": [{"name": "Viruses", "tax_id": 10239},
+                           {"name": "Influenza A virus", "tax_id": 11320}]}},
     {"accession": "CY2.1", "release_date": "2019-05-07T00:00:00Z",
      "segment": "7", "isolate": {"name": "A/x/1", "collection_date": "2018-12"}},
     {"accession": "MN3.1", "release_date": "2021-01-01T00:00:00Z",
@@ -607,7 +612,12 @@ def _fake_datasets(calls, summary=SUMMARY, unavailable=("GONE.1",)):
 def test_download_genomes(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(download, "run_cmd", _fake_datasets(calls))
-    meta, fna = download.download_genomes("11320", "2019-01-01", False, tmp_path, **DOWNLOAD_OPTS)
+    genomes = download.download_genomes("11320", "2019-01-01", False, tmp_path,
+                                        **DOWNLOAD_OPTS)
+    meta, fna = genomes.metadata, genomes.fasta
+    assert genomes.subsampled is False                # 3 genomes, threshold 1000
+    assert genomes.taxon_name == "Influenza A virus"  # from the records' lineage
+    assert genomes.list_date == datetime.date.today().isoformat()
 
     summary_cmd = calls[0]
     assert summary_cmd[summary_cmd.index("--host") + 1] == "human"
@@ -623,6 +633,16 @@ def test_download_genomes(monkeypatch, tmp_path):
     assert not (tmp_path / "batch.zip").exists()      # cleaned up
 
 
+def test_download_genomes_reports_subsampling(monkeypatch, tmp_path):
+    # 3 genomes over a threshold of 1: half are kept, rounded up to 2
+    monkeypatch.setattr(download, "run_cmd", _fake_datasets([]))
+    opts = dict(DOWNLOAD_OPTS, subsample_threshold=1, subsample_fraction=0.5)
+    genomes = download.download_genomes("11320", None, False, tmp_path, **opts)
+    meta = genomes.metadata
+    assert genomes.subsampled is True
+    assert len({m["genome_id"] for m in meta.values()}) <= 2
+
+
 def test_download_genomes_reuses_cache(monkeypatch, tmp_path):
     calls = []
     monkeypatch.setattr(download, "run_cmd", _fake_datasets(calls))
@@ -631,6 +651,30 @@ def test_download_genomes_reuses_cache(monkeypatch, tmp_path):
     second = download.download_genomes("11320", None, False, tmp_path, **DOWNLOAD_OPTS)
     assert len(calls) == n_calls                      # no new datasets calls
     assert first == second
+
+
+@pytest.mark.parametrize("taxon, name", [
+    ("2955291", "Influenza A virus (A/x/1(H3N2))"),   # the record's own virus
+    ("11320", "Influenza A virus"),                   # an ancestor
+    ("12345", "taxon 12345"),                         # not found
+    ("sars-cov-2", "sars-cov-2"),                     # already a name
+])
+def test_fetch_virus_metadata_taxon_name(monkeypatch, taxon, name):
+    monkeypatch.setattr(download, "run_cmd", _fake_datasets([]))
+    assert download.fetch_virus_metadata(taxon, "human", None)[1] == name
+
+
+def test_cached_genome_list_keeps_its_download_date(monkeypatch, tmp_path):
+    monkeypatch.setattr(download, "run_cmd", _fake_datasets([]))
+    download.fetch_virus_metadata("11320", "human", None, tmp_path)
+    [cache] = tmp_path.glob("summary_*.jsonl")
+    cache.with_suffix(".date").write_text("2026-09-23\n")
+    assert download.fetch_virus_metadata("11320", "human", None, tmp_path)[2] == "2026-09-23"
+    # caches without a .date file fall back to when the list was written
+    cache.with_suffix(".date").unlink()
+    written = datetime.datetime(2026, 8, 1, 12).timestamp()
+    os.utime(cache, (written, written))
+    assert download.fetch_virus_metadata("11320", "human", None, tmp_path)[2] == "2026-08-01"
 
 
 def test_subtype_hint():
@@ -843,7 +887,8 @@ def _patch_pipeline(monkeypatch, tmp_path):
 
     def fake_download(taxon_id, released_after, all_genomes, workdir, host, seed, **_):
         seen.update(workdir=workdir, released_after=released_after, host=host, seed=seed)
-        return {"g1.1": {"genome_id": "g1.1", "date": "2021-01-01", "segment": ""}}, workdir / "g.fna"
+        meta = {"g1.1": {"genome_id": "g1.1", "date": "2021-01-01", "segment": ""}}
+        return download.GenomeSet(meta, workdir / "g.fna", "Test virus", False, "2026-09-23")
 
     monkeypatch.setattr(cli, "download_genomes", fake_download)
     monkeypatch.setattr(cli, "build_bowtie2_index", lambda *a, **k: None)

@@ -2,6 +2,7 @@
 
 import collections
 from pathlib import Path
+from typing import Optional
 
 import matplotlib
 
@@ -77,10 +78,34 @@ def _year_axis(ax, years) -> None:
 # Temporal plots
 # --------------------------------------------------------------------------- #
 
-def plot_temporal(df: pd.DataFrame, prefix: Path, *, min_n: int) -> list[Path]:
+def genome_set_label(subset_fraction: Optional[float], released_after: Optional[str],
+                     list_date: str) -> str:
     """
-    One figure per primer set: coverage with 95% CI, assessable genomes, risk
+    How the genomes were chosen, for plot titles: all available when the
+    genome list was downloaded on `list_date` (or those released from
+    `released_after` to then), or a random `subset_fraction` of those.
+    """
+    period = (f"released {released_after} to {list_date}" if released_after
+              else f"up to {list_date}")
+    if subset_fraction:
+        return f"from a random {subset_fraction * 100:g}% subset of all available {period}"
+    return f"from all available {period}"
+
+
+def temporal_title(pair_id: str, n: int, taxon_name: str, genome_set: str) -> str:
+    """Title on one line, or split before `genome_set` if it's too long to fit
+    across the figure (~130 characters)."""
+    head = f"{pair_id}: PCR coverage over time ({n:,} assessable {taxon_name} genomes,"
+    tail = f"{genome_set})"
+    return head + (" " if len(head) + 1 + len(tail) <= 130 else "\n") + tail
+
+
+def plot_temporal(df: pd.DataFrame, prefix: Path, *, min_n: int, taxon_name: str,
+                  genome_set: str) -> list[Path]:
+    """
+    One figure per primer set: coverage, assessable genomes, risk
     composition, and high-risk rate per oligo, by collection year.
+    `genome_set` says how the genomes were chosen (see `genome_set_label`).
 
     Years with fewer than `min_n` assessable genomes are drawn as open markers
     (and omitted from per-oligo rates); leading sparse years are trimmed.
@@ -96,7 +121,6 @@ def plot_temporal(df: pd.DataFrame, prefix: Path, *, min_n: int) -> list[Path]:
         # min_n assessable genomes so they don't stretch the axis.
         dense = table.index[table["assessable"] >= min_n]
         first = table.loc[dense[0], "year"] if len(dense) else table["year"].min()
-        early = int(table.loc[table["year"] < first, "assessable"].sum())
         table = table[table["year"] >= first]
         sub = sub[sub["year"] >= first]
         years = table["year"].astype(int).tolist()
@@ -108,11 +132,9 @@ def plot_temporal(df: pd.DataFrame, prefix: Path, *, min_n: int) -> list[Path]:
             _style(ax)
             _year_axis(ax, years)
 
-        # A: coverage with 95% Wilson interval
+        # A: coverage
         ax = axes[0, 0]
         cov = table["coverage_pct"].to_numpy(float)
-        ax.fill_between(years, table["ci_low_pct"], table["ci_high_pct"],
-                        color=SERIES[0], alpha=0.10, linewidth=0)
         ax.plot(years, cov, color=SERIES[0], linewidth=2,
                 solid_joinstyle="round", solid_capstyle="round", zorder=3)
         small = (table["assessable"] < min_n).to_numpy()
@@ -124,7 +146,7 @@ def plot_temporal(df: pd.DataFrame, prefix: Path, *, min_n: int) -> list[Path]:
                     textcoords="offset points", va="center", fontsize=9, color=INK)
         ax.set_ylim(0, 100)
         ax.set_ylabel("% of assessable genomes", color=INK_SECONDARY, fontsize=9)
-        _title(ax, f"PCR coverage (low risk), 95% CI; open = n < {min_n}")
+        _title(ax, f"PCR coverage (low risk); open = n < {min_n}")
 
         # B: sample size
         ax = axes[1, 0]
@@ -171,11 +193,9 @@ def plot_temporal(df: pd.DataFrame, prefix: Path, *, min_n: int) -> list[Path]:
         for ax in axes[1]:
             ax.set_xlabel("Collection year", color=INK_SECONDARY, fontsize=9)
         n_assess = int(table["assessable"].sum())
-        note = f"; {early:,} from before {first} not shown" if early else ""
-        fig.suptitle(f"{pair_id}: PCR coverage by collection year "
-                     f"({n_assess:,} dated assessable genomes{note})",
-                     x=0.01, ha="left", fontsize=13, color=INK)
-        fig.tight_layout(rect=(0, 0, 1, 0.97))
+        title = temporal_title(pair_id, n_assess, taxon_name, genome_set)
+        fig.suptitle(title, x=0.01, ha="left", fontsize=13, color=INK)
+        fig.tight_layout(rect=(0, 0, 1, 0.97 - 0.03 * title.count("\n")))
 
         path = Path(f"{prefix}_{safe_name(pair_id)}_temporal.png")
         fig.savefig(path, dpi=150, facecolor=SURFACE)
@@ -205,7 +225,7 @@ def branch_states(tree, risk_of: dict[str, str]) -> dict[int, str | None]:
 
 
 def plot_tree(tree, pair_id: str, pair_df: pd.DataFrame, clades: list[dict],
-              path: Path) -> None:
+              path: Path, *, taxon_name: str, poor_coverage: float) -> None:
     """
     Rectangular tree with branches coloured by the PCR risk their descendant
     tips share (grey where mixed); tip strips for collection year and subtype.
@@ -242,8 +262,8 @@ def plot_tree(tree, pair_id: str, pair_df: pd.DataFrame, clades: list[dict],
 
     fig_h = max(6.0, min(40.0, n * 0.022))
     fig, ax = plt.subplots(figsize=(11, fig_h))
-    fig.patch.set_facecolor(SURFACE)
-    ax.set_facecolor(SURFACE)
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
     # mixed branches first so coloured lineages draw on top of them
     order = sorted(range(len(segs)), key=lambda i: seg_colors[i] != MIXED)
     ax.add_collection(LineCollection([segs[i] for i in order],
@@ -259,15 +279,15 @@ def plot_tree(tree, pair_id: str, pair_df: pd.DataFrame, clades: list[dict],
     # would otherwise flatten every recent year to the same dark step
     norm = (Normalize(years.quantile(0.02), years.quantile(0.98), clip=True)
             if len(years) else Normalize(0, 1))
-    strips = [("Year", lambda r: YEAR_CMAP(norm(r["year"])) if pd.notna(r["year"]) else SURFACE)]
+    strips = [("Year", lambda r: YEAR_CMAP(norm(r["year"])) if pd.notna(r["year"]) else "white")]
     if top_sub:
         strips.append(("Subtype", lambda r: sub_colors.get(r["subtype"], OTHER)
-                       if r["subtype"] else SURFACE))
+                       if r["subtype"] else "white"))
 
     x0 = max_x * 1.03
     for j, (label, color_of) in enumerate(strips):
         xs = x0 + j * col_w * 1.15
-        colors = [color_of(info.loc[t.name]) if t.name in info.index else SURFACE
+        colors = [color_of(info.loc[t.name]) if t.name in info.index else "white"
                   for t in terminals]
         ax.bar([xs + col_w / 2] * n, [1] * n, bottom=np.arange(n) - 0.5,
                width=col_w, color=colors, linewidth=0)
@@ -303,22 +323,27 @@ def plot_tree(tree, pair_id: str, pair_df: pd.DataFrame, clades: list[dict],
     handles += [Patch(color=sub_colors[s], label=s) for s in top_sub]
     if top_sub:
         handles.append(Patch(color=OTHER, label="Other subtype"))
+    if clades:
+        handles.append(Line2D([], [], color=INK, marker="|", linestyle="none",
+                              markersize=10, markeredgewidth=2,
+                              label=f"Clades with <{poor_coverage:g}% coverage "
+                                    f"indicated by brackets"))
     ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(0, 0), ncol=5,
               fontsize=8, frameon=False, labelcolor=INK_SECONDARY)
     if len(years):
         sm = plt.cm.ScalarMappable(norm=norm, cmap=YEAR_CMAP)
         cbar = fig.colorbar(sm, ax=ax, orientation="horizontal", fraction=0.015,
                             pad=0.06, aspect=40, shrink=0.35, anchor=(1.0, 0.0))
-        cbar.set_label("Collection year (colour range clipped to 2nd-98th percentile)",
+        cbar.set_label("Collection year",
                        fontsize=8, color=INK_SECONDARY)
         cbar.ax.tick_params(labelsize=8, colors=MUTED, labelcolor=INK_SECONDARY)
         cbar.ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         cbar.outline.set_visible(False)
 
-    ax.set_title(f"{pair_id}: approximate lineage tree (mashtree, {n} genomes); "
-                 f"branches coloured by PCR risk; brackets mark poorly covered clades",
+    ax.set_title(f"{pair_id}: PCR coverage across observed diversity "
+                 f"({n} subset mashtree for {taxon_name})",
                  loc="left", fontsize=11, color=INK, pad=28)
     fig.tight_layout()
-    fig.savefig(path, dpi=150, facecolor=SURFACE)
+    fig.savefig(path, dpi=150, facecolor="white")
     plt.close(fig)
 

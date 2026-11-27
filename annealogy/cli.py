@@ -174,7 +174,7 @@ def main(
     )
     # matplotlib import is slow; defer
     from annealogy.lineage import lineage_tree
-    from annealogy.plotting import plot_temporal
+    from annealogy.plotting import genome_set_label, plot_temporal
 
     try:
         primers = parse_primers(primers_fasta)
@@ -190,15 +190,16 @@ def main(
         cleanup = False
     prefix = output.with_suffix("")
 
+    released_after = released_after.strftime("%Y-%m-%d") if released_after else None
+
     try:
-        metadata, genomes_fna = download_genomes(
-            taxon_id,
-            released_after.strftime("%Y-%m-%d") if released_after else None,
-            all_genomes, workdir, host, seed,
+        genomes = download_genomes(
+            taxon_id, released_after, all_genomes, workdir, host, seed,
             subsample_threshold=subsample_threshold,
             subsample_fraction=subsample_fraction,
             batch_size=download_batch_size,
         )
+        metadata, genomes_fna = genomes.metadata, genomes.fasta
         n_genomes = len({m["genome_id"] for m in metadata.values()})
         logger.info(f"Downloaded {len(metadata)} sequences from {n_genomes} genomes.")
 
@@ -243,12 +244,16 @@ def main(
         df.drop(columns="year").to_csv(output, sep="\t", index=False)
         logger.info(f"Full results written to {output}")
 
-        for path in plot_temporal(df, prefix, min_n=min_year_genomes):
+        genome_set = genome_set_label(subsample_fraction if genomes.subsampled else None,
+                                      released_after, genomes.list_date)
+        for path in plot_temporal(df, prefix, min_n=min_year_genomes,
+                                  taxon_name=genomes.taxon_name, genome_set=genome_set):
             logger.info(f"Temporal plot written to {path}")
 
         if tree_size:
             lineage_tree(df, metadata, genomes_fna, workdir, prefix,
-                         tree_size, seed, min_clade, poor_coverage, threads=threads)
+                         tree_size, seed, min_clade, poor_coverage, threads=threads,
+                         taxon_name=genomes.taxon_name)
     finally:
         if cleanup:
             shutil.rmtree(workdir, ignore_errors=True)

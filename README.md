@@ -148,7 +148,7 @@ variants and the best-matching variant is used at each site.
    genomes, with flanking sequence, are aligned locally against every sequence.
    Genomes that span the target locus but don't amplify are `no_match`; those
    that don't span it are `not_assessable` and are excluded from coverage.
-6. **Summaries.** Coverage is reported with 95% Wilson intervals overall and per
+6. **Summaries.** Coverage is reported overall and per
    collection year, and plotted over time. An approximate whole-genome tree is
    built with mashtree from a sample of assessable genomes. The most specific
    clades with coverage below `--poor-coverage` are reported.

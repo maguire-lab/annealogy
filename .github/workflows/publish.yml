@@ -1,0 +1,58 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build
+          python -m build
+
+      - name: Check the release tag matches the package version
+        run: |
+          if [ ! -f "dist/annealogy-${GITHUB_REF_NAME#v}.tar.gz" ]; then
+            echo "::error::Release tag $GITHUB_REF_NAME doesn't match __version__ in annealogy/__init__.py"
+            ls dist
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # PyPI trusted publishing: no API token, but the project must list this
+    # repository, workflow (publish.yml) and environment as a trusted publisher
+    environment:
+      name: pypi
+      url: https://pypi.org/project/annealogy/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
