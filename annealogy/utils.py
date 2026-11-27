@@ -7,7 +7,7 @@ import shlex
 import subprocess
 import sys
 
-logger = logging.getLogger("primersweep")
+logger = logging.getLogger("annealogy")
 
 
 def run_cmd(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess:

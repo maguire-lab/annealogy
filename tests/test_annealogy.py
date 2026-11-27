@@ -1,4 +1,4 @@
-"""Unit tests for primersweep."""
+"""Unit tests for annealogy."""
 
 import json
 import random
@@ -11,8 +11,8 @@ import pandas as pd
 import pytest
 from click.testing import CliRunner
 
-from primersweep import align, cli, download, locus, scoring, summary, utils
-from primersweep import primers as prm
+from annealogy import align, cli, download, locus, scoring, summary, utils
+from annealogy import primers as prm
 
 DATA = Path(__file__).parent / "data"
 
@@ -456,7 +456,7 @@ def test_score_reference_n(tmp_path, skip_ref_n, risk, mismatches):
 
 
 def test_report_ref_n(caplog):
-    caplog.set_level("INFO", logger="primersweep")
+    caplog.set_level("INFO", logger="annealogy")
     amplicons = {("g1", "amp"): {"ref_n": 2}, ("g2", "amp"): {"ref_n": 0},
                  ("g3", "amp"): {"ref_n": 1}}
     cli.report_ref_n(amplicons, skip_ref_n=False)

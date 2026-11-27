@@ -6,7 +6,7 @@ from pathlib import Path
 
 from Bio import SeqIO
 
-from primersweep.utils import safe_name
+from annealogy.utils import safe_name
 
 IUPAC: dict[str, set[str]] = {
     "A": {"A"}, "C": {"C"}, "G": {"G"}, "T": {"T"}, "U": {"T"},

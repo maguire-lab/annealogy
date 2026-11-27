@@ -7,8 +7,8 @@ from typing import Optional
 import click
 import pandas as pd
 
-from primersweep.scoring import NOT_ASSESSABLE, RISK_LEVELS
-from primersweep.utils import logger
+from annealogy.scoring import NOT_ASSESSABLE, RISK_LEVELS
+from annealogy.utils import logger
 
 
 def collection_year(date: str) -> Optional[int]:

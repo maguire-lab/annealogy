@@ -1,4 +1,4 @@
-"""Tests for primersweep plots and lineage tree."""
+"""Tests for annealogy plots and lineage tree."""
 
 import io
 import random
@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from Bio import Phylo
 
-from primersweep import lineage, plotting, scoring, summary
+from annealogy import lineage, plotting, scoring, summary
 
 
 def _results(n_per_year=12):

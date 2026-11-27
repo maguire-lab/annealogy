@@ -4,7 +4,7 @@ import collections
 import itertools
 from typing import Optional
 
-from primersweep.align import Hit
+from annealogy.align import Hit
 
 # Risk levels for genomes whose sequences span the target locus. no_match means
 # the assay does not amplify/detect it.

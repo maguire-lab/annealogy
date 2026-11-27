@@ -16,8 +16,8 @@ from pathlib import Path
 
 from Bio import SeqIO
 
-from primersweep.align import CIGAR_RE, SAM_FLAG_REVERSE, SAM_FLAG_UNMAPPED
-from primersweep.utils import revcomp, run_cmd
+from annealogy.align import CIGAR_RE, SAM_FLAG_REVERSE, SAM_FLAG_UNMAPPED
+from annealogy.utils import revcomp, run_cmd
 
 
 def write_locus_queries(

@@ -1,14 +1,14 @@
 [workspace]
 authors = ["Finlay Maguire <finlaymaguire@pm.me>"]
 channels = ["conda-forge", "bioconda"]
-name = "primersweep"
+name = "annealogy"
 platforms = ["linux-64"]
 version = "0.1.0"
 
 [tasks]
 # mashtree lives in its own environment (its perl deps pin zlib <1.3, which
-# conflicts with python 3.14); primersweep finds it via $MASHTREE.
-primersweep = { cmd = "python -m primersweep", env = { MASHTREE = "$PIXI_PROJECT_ROOT/.pixi/envs/tree/bin/mashtree" }, depends-on = [{ task = "install-tree", environment = "tree" }] }
+# conflicts with python 3.14); annealogy finds it via $MASHTREE.
+annealogy = { cmd = "python -m annealogy", env = { MASHTREE = "$PIXI_PROJECT_ROOT/.pixi/envs/tree/bin/mashtree" }, depends-on = [{ task = "install-tree", environment = "tree" }] }
 test = { cmd = "pytest", env = { MASHTREE = "$PIXI_PROJECT_ROOT/.pixi/envs/tree/bin/mashtree" }, depends-on = [{ task = "install-tree", environment = "tree" }] }
 
 [dependencies]

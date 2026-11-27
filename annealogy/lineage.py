@@ -12,10 +12,10 @@ import click
 import pandas as pd
 from Bio import Phylo, SeqIO
 
-from primersweep.plotting import plot_tree
-from primersweep.scoring import NOT_ASSESSABLE, RISK_LEVELS
-from primersweep.summary import wilson_interval
-from primersweep.utils import logger, safe_name
+from annealogy.plotting import plot_tree
+from annealogy.scoring import NOT_ASSESSABLE, RISK_LEVELS
+from annealogy.summary import wilson_interval
+from annealogy.utils import logger, safe_name
 
 
 def find_mashtree() -> Optional[str]:
@@ -170,7 +170,7 @@ def lineage_tree(df: pd.DataFrame, metadata: dict[str, dict], genomes_fna: Path,
     mashtree = find_mashtree()
     if mashtree is None:
         logger.warning("mashtree not found (set $MASHTREE or run via `pixi run "
-                       "primersweep`); skipping lineage tree.")
+                       "annealogy`); skipping lineage tree.")
         return
 
     assessable = sorted(df.loc[df["overall_risk"] != NOT_ASSESSABLE, "genome_id"].unique())

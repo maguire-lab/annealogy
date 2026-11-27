@@ -1,8 +1,8 @@
-# primersweep
+# annealogy
 
 Evaluate how well PCR primer/probe sets cover the publicly available genomes of
-a viral taxon. primersweep downloads the genomes from NCBI, aligns every oligo
-against them, classifies primer–template mismatches by risk, and reports coverage
+a viral taxon. annealogy downloads the genomes from NCBI, aligns every oligo
+against them, classifies primer-template mismatches by risk, and reports coverage
 overall, by collection year, and by lineage.
 
 ## Installation
@@ -14,27 +14,27 @@ pixi install
 ```
 
 mashtree (used for the lineage tree) lives in a separate `tree` environment
-because its dependencies conflict with Python 3.14. The `primersweep` and `test`
+because its dependencies conflict with Python 3.14. The `annealogy` and `test`
 tasks install it and point to it via `$MASHTREE` automatically. If mashtree is
 not found, the lineage tree step is skipped.
 
 ## Usage
 
 ```sh
-pixi run primersweep PRIMERS_FASTA TAXON_ID [OPTIONS]
+pixi run annealogy PRIMERS_FASTA TAXON_ID [OPTIONS]
 ```
 
 For example, to evaluate influenza A assays against human isolates released
 since 2020, keeping downloads for reuse:
 
 ```sh
-pixi run primersweep primers/flu_a.fasta 11320 \
+pixi run annealogy primers/flu_a.fasta 11320 \
     --released-after 2020-01-01 --workdir cache/flu_a -o results/flu_a.tsv
 ```
 
 `primers/targets.tsv` lists the bundled primer files with their NCBI taxon IDs.
 
-Outside of pixi, run the package directly with `python -m primersweep`.
+Outside of pixi, run the package directly with `python -m annealogy`.
 
 ### Primer FASTA
 
@@ -75,7 +75,7 @@ variants and the best-matching variant is used at each site.
 | `-s, --seed` | 0 | Random seed for subsampling and tree genome selection; keep it fixed to reuse a workdir |
 | `-H, --host` | human | Host the viruses were isolated from |
 | `-w, --workdir DIR` | temp dir | Keep and reuse the genome list, downloads, index and alignments |
-| `-o, --output` | `primersweep_results.tsv` | Results TSV; also the prefix for other outputs |
+| `-o, --output` | `annealogy_results.tsv` | Results TSV; also the prefix for other outputs |
 | `-b, --download-batch-size` | 5000 | Accessions per `datasets download` request |
 | `-m, --score-min` | `L,-0.6,-1.5` | bowtie2 `--score-min`; lower admits more divergent binding sites |
 | `-N, --skip-ref-n` | off | Don't count reference N bases under an oligo as mismatches |
@@ -98,17 +98,17 @@ variants and the best-matching variant is used at each site.
    grouped by isolate so that each genome is evaluated as a whole. Large taxa
    are randomly subsampled by genome. Sequences are then downloaded in batches.
 2. **Align.** Every oligo variant is aligned with bowtie2 in end-to-end mode,
-   reporting all hits (`-a`). End-to-end alignment scores 3′ mismatches rather
+   reporting all hits (`-a`). End-to-end alignment scores 3' mismatches rather
    than clipping them, and gapped alignment catches indels.
 3. **Amplicons.** For each sequence, forward and reverse hits on opposite
    strands facing each other form candidate amplicons. The pairing with the
    fewest edits (then shortest length) is kept, and the probe must bind inside
    it. The best amplicon across a genome's sequences is used.
 4. **Risk.** Each oligo site is classified as:
-   - **high**: any indel; a mismatch within the last 5 nt of a primer's 3′
+   - **high**: any indel; a mismatch within the last 5 nt of a primer's 3'
      end; or a mismatch in the central probe region (more than 5 nt from
      either end)
-   - **moderate**: ≥3 mismatches
+   - **moderate**: >=3 mismatches
    - **low**: otherwise
 
    bowtie2 stores every ambiguous reference base as N. An N under an oligo
@@ -117,7 +117,7 @@ variants and the best-matching variant is used at each site.
 
    A genome's overall risk is high if any oligo is high risk, the probe does
    not bind within the amplicon, or the amplicon exceeds `--max-amplicon`. It
-   is moderate if any oligo is moderate or there are ≥3 mismatches across all
+   is moderate if any oligo is moderate or there are >=3 mismatches across all
    oligos. Genomes with no amplicon are `no_match`. Only low-risk genomes count
    as covered.
 5. **Locus check.** Many NCBI records are partial, so a missing amplicon may
@@ -136,7 +136,7 @@ With `-o results/flu_a.tsv`:
 
 | File | Contents |
 |---|---|
-| `results/flu_a.tsv` | One row per genome × assay: accession, subtype, dates, amplicon coordinates and size, per-oligo mismatches and risk, overall risk, covered |
+| `results/flu_a.tsv` | One row per genome and assay: accession, subtype, dates, amplicon coordinates and size, per-oligo mismatches and risk, overall risk, covered |
 | `results/flu_a_<assay>_temporal.png` | Coverage, sample size, risk composition and per-oligo high-risk rates by collection year |
 | `results/flu_a_tree.nwk` | mashtree lineage tree (Newick) |
 | `results/flu_a_<assay>_tree.png` | Tree with branches coloured by risk (grey where descendants differ), year and subtype strips, and poorly covered clades marked |
@@ -148,16 +148,16 @@ Coverage and temporal summary tables are also printed to stdout.
 
 | Module | Contents |
 |---|---|
-| `primersweep/cli.py` | Command-line interface and pipeline |
-| `primersweep/download.py` | NCBI metadata, subsampling and genome download |
-| `primersweep/primers.py` | Primer FASTA parsing and IUPAC expansion |
-| `primersweep/align.py` | bowtie2 indexing, alignment and SAM parsing |
-| `primersweep/scoring.py` | Mismatch risk, amplicon detection, per-genome scoring |
-| `primersweep/locus.py` | Target-locus coverage check |
-| `primersweep/summary.py` | Coverage statistics and text summaries |
-| `primersweep/plotting.py` | Temporal and tree figures |
-| `primersweep/lineage.py` | mashtree and poorly covered clades |
-| `primersweep/utils.py` | Shared helpers |
+| `annealogy/cli.py` | Command-line interface and pipeline |
+| `annealogy/download.py` | NCBI metadata, subsampling and genome download |
+| `annealogy/primers.py` | Primer FASTA parsing and IUPAC expansion |
+| `annealogy/align.py` | bowtie2 indexing, alignment and SAM parsing |
+| `annealogy/scoring.py` | Mismatch risk, amplicon detection, per-genome scoring |
+| `annealogy/locus.py` | Target-locus coverage check |
+| `annealogy/summary.py` | Coverage statistics and text summaries |
+| `annealogy/plotting.py` | Temporal and tree figures |
+| `annealogy/lineage.py` | mashtree and poorly covered clades |
+| `annealogy/utils.py` | Shared helpers |
 
 ## Tests
 
@@ -170,7 +170,7 @@ available.
 
 | Path | Contents |
 |---|---|
-| `tests/test_primersweep.py` | Parsing, alignment, scoring, locus check, download and CLI tests |
-| `tests/test_primersweep_viz.py` | Plot and lineage tree tests |
+| `tests/test_annealogy.py` | Parsing, alignment, scoring, locus check, download and CLI tests |
+| `tests/test_annealogy_viz.py` | Plot and lineage tree tests |
 | `tests/data/flua_15plex.fasta` | FluA 15plex assay in description-style FASTA |
 | `tests/data/15plex_panel.txt` | Full 15plex primer/probe panel (name, sequence, count) |

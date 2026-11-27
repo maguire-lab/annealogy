@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 from typing import Optional
 
-from primersweep.utils import cache_key, logger, run_cmd
+from annealogy.utils import cache_key, logger, run_cmd
 
 
 def fetch_virus_metadata(taxon_id: str,

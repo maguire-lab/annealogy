@@ -1,4 +1,4 @@
-from primersweep.cli import main
+from annealogy.cli import main
 
 if __name__ == "__main__":
     main()

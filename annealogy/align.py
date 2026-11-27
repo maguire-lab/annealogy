@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from primersweep.primers import expand_iupac
-from primersweep.utils import logger, run_cmd
+from annealogy.primers import expand_iupac
+from annealogy.utils import logger, run_cmd
 
 SAM_FLAG_UNMAPPED = 4
 SAM_FLAG_REVERSE = 16

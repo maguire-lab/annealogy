@@ -15,9 +15,9 @@ from matplotlib.colors import LinearSegmentedColormap, Normalize  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
-from primersweep.scoring import NOT_ASSESSABLE, RISK_LEVELS  # noqa: E402
-from primersweep.summary import risk_table  # noqa: E402
-from primersweep.utils import safe_name  # noqa: E402
+from annealogy.scoring import NOT_ASSESSABLE, RISK_LEVELS  # noqa: E402
+from annealogy.summary import risk_table  # noqa: E402
+from annealogy.utils import safe_name  # noqa: E402
 
 # Chart chrome and ink
 SURFACE = "#fcfcfb"
@@ -164,7 +164,7 @@ def plot_temporal(df: pd.DataFrame, prefix: Path, *, min_n: int) -> list[Path]:
                     solid_joinstyle="round", solid_capstyle="round")
         ax.set_ylim(0, 100)
         ax.set_ylabel("% of amplifying genomes", color=INK_SECONDARY, fontsize=9)
-        _title(ax, f"High-risk binding by oligo (years with n \u2265 {min_n})")
+        _title(ax, f"High-risk binding by oligo (years with n >= {min_n})")
         ax.legend(loc="upper left", fontsize=8, frameon=False,
                   labelcolor=INK_SECONDARY, handlelength=1.5)
 
@@ -309,7 +309,7 @@ def plot_tree(tree, pair_id: str, pair_df: pd.DataFrame, clades: list[dict],
         sm = plt.cm.ScalarMappable(norm=norm, cmap=YEAR_CMAP)
         cbar = fig.colorbar(sm, ax=ax, orientation="horizontal", fraction=0.015,
                             pad=0.06, aspect=40, shrink=0.35, anchor=(1.0, 0.0))
-        cbar.set_label("Collection year (colour range clipped to 2nd\u201398th percentile)",
+        cbar.set_label("Collection year (colour range clipped to 2nd-98th percentile)",
                        fontsize=8, color=INK_SECONDARY)
         cbar.ax.tick_params(labelsize=8, colors=MUTED, labelcolor=INK_SECONDARY)
         cbar.ax.xaxis.set_major_locator(MaxNLocator(integer=True))

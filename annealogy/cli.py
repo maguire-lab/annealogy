@@ -1,4 +1,4 @@
-"""Command-line interface: runs the full primersweep pipeline."""
+"""Command-line interface: runs the full annealogy pipeline."""
 
 import collections
 import logging
@@ -11,14 +11,14 @@ from typing import Optional
 
 import click
 
-from primersweep.align import (build_bowtie2_index, parse_sam_hits, run_bowtie2,
+from annealogy.align import (build_bowtie2_index, parse_sam_hits, run_bowtie2,
                                write_primer_queries)
-from primersweep.download import download_genomes
-from primersweep.locus import parse_locus_hits, run_bowtie2_local, write_locus_queries
-from primersweep.primers import PrimerError, parse_primers
-from primersweep.scoring import NOT_ASSESSABLE, best_amplicons, score_genomes
-from primersweep.summary import summarise_results
-from primersweep.utils import logger
+from annealogy.download import download_genomes
+from annealogy.locus import parse_locus_hits, run_bowtie2_local, write_locus_queries
+from annealogy.primers import PrimerError, parse_primers
+from annealogy.scoring import NOT_ASSESSABLE, best_amplicons, score_genomes
+from annealogy.summary import summarise_results
+from annealogy.utils import logger
 
 
 def report_ref_n(amplicons: dict[tuple[str, str], dict], skip_ref_n: bool) -> None:
@@ -76,7 +76,7 @@ def report_ref_n(amplicons: dict[tuple[str, str], dict], skip_ref_n: bool) -> No
          "here (default: temporary directory, deleted on exit).",
 )
 @click.option(
-    "-o", "--output", default="primersweep_results.tsv", type=click.Path(path_type=Path),
+    "-o", "--output", default="annealogy_results.tsv", type=click.Path(path_type=Path),
     help="Output TSV file path; plots and tree files share its name as a prefix.",
 )
 @click.option(
@@ -171,8 +171,8 @@ def main(
         stream=sys.stderr,
     )
     # matplotlib import is slow; defer
-    from primersweep.lineage import lineage_tree
-    from primersweep.plotting import plot_temporal
+    from annealogy.lineage import lineage_tree
+    from annealogy.plotting import plot_temporal
 
     try:
         primers = parse_primers(primers_fasta)
@@ -181,7 +181,7 @@ def main(
     logger.info(f"Loaded {len(primers)} primer set(s): {list(primers.keys())}")
 
     if workdir is None:
-        workdir = Path(tempfile.mkdtemp(prefix="primersweep_"))
+        workdir = Path(tempfile.mkdtemp(prefix="annealogy_"))
         cleanup = True
     else:
         workdir.mkdir(parents=True, exist_ok=True)
