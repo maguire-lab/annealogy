@@ -174,3 +174,12 @@ available.
 | `tests/test_annealogy_viz.py` | Plot and lineage tree tests |
 | `tests/data/flua_15plex.fasta` | FluA 15plex assay in description-style FASTA |
 | `tests/data/15plex_panel.txt` | Full 15plex primer/probe panel (name, sequence, count) |
+
+## License
+
+Copyright (C) 2026 Finlay Maguire
+
+annealogy is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See [LICENSE](LICENSE) for the full text.
