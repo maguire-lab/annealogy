@@ -14,7 +14,7 @@ from click.testing import CliRunner
 from primersweep import align, cli, download, locus, scoring, summary, utils
 from primersweep import primers as prm
 
-HERE = Path(__file__).parent
+DATA = Path(__file__).parent / "data"
 
 SCORE_MIN = "L,-0.6,-1.5"
 DOWNLOAD_OPTS = dict(host="human", seed=None, subsample_threshold=1000,
@@ -89,7 +89,7 @@ def test_parse_primers_role_in_description(tmp_path):
 
 
 def test_parse_primers_repo_test_file():
-    primers = prm.parse_primers(HERE / "test_primers.fasta")
+    primers = prm.parse_primers(DATA / "flua_15plex.fasta")
     assert set(primers) == {"FluA_15plex"}
     assert set(primers["FluA_15plex"]) == {"fwd", "rev", "probe"}
 

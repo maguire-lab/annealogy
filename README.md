@@ -167,3 +167,10 @@ pixi run test
 
 The bowtie2 and mashtree integration tests are skipped if those tools aren't
 available.
+
+| Path | Contents |
+|---|---|
+| `tests/test_primersweep.py` | Parsing, alignment, scoring, locus check, download and CLI tests |
+| `tests/test_primersweep_viz.py` | Plot and lineage tree tests |
+| `tests/data/flua_15plex.fasta` | FluA 15plex assay in description-style FASTA |
+| `tests/data/15plex_panel.txt` | Full 15plex primer/probe panel (name, sequence, count) |
