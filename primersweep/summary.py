@@ -47,8 +47,6 @@ def risk_table(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
 
 def summarise_results(rows: list[dict]) -> pd.DataFrame:
     df = pd.DataFrame(rows)
-    if "collection_date" not in df:
-        df["collection_date"] = ""
     df["year"] = pd.array([collection_year(d) for d in df["collection_date"].fillna("")],
                           dtype="Int64")
 

@@ -81,7 +81,7 @@ def test_parse_primers_role_in_description(tmp_path):
         "FluA 15plex REV Matrix(M) WHO/CDC": "agggcattytggacaaakcgtcta",
         "FluA 15plex Probe Matrix(M) WHO/CDC": "tgcagtcctcgctcactgggcacg",
     })
-    assert prm.parse_primers(fasta) == {"FluA": {
+    assert prm.parse_primers(fasta) == {"FluA_15plex": {
         "fwd": "GACCRATCCTGTCACCTCTGAC",
         "rev": "AGGGCATTYTGGACAAAKCGTCTA",
         "probe": "TGCAGTCCTCGCTCACTGGGCACG",
@@ -90,8 +90,8 @@ def test_parse_primers_role_in_description(tmp_path):
 
 def test_parse_primers_repo_test_file():
     primers = prm.parse_primers(HERE / "test_primers.fasta")
-    assert set(primers) == {"FluA"}
-    assert set(primers["FluA"]) == {"fwd", "rev", "probe"}
+    assert set(primers) == {"FluA_15plex"}
+    assert set(primers["FluA_15plex"]) == {"fwd", "rev", "probe"}
 
 
 def test_parse_primers_ignores_single_letters_in_description(tmp_path):
@@ -100,7 +100,26 @@ def test_parse_primers_ignores_single_letters_in_description(tmp_path):
         "RP 15plex FWD Human ribonuclease P CDC": "acgt",
         "RP 15plex REV Human ribonuclease P CDC": "ttgg",
     })
-    assert prm.parse_primers(fasta) == {"RP": {"fwd": "ACGT", "rev": "TTGG"}}
+    assert prm.parse_primers(fasta) == {"RP_15plex": {"fwd": "ACGT", "rev": "TTGG"}}
+
+
+def test_parse_primers_assays_sharing_first_word(tmp_path):
+    # the full assay name (words before the role) keeps these apart
+    fasta = _write_fasta(tmp_path / "p.fasta", {
+        "COVID19 UTR FWD 5'UTR": "acgt", "COVID19 UTR REV 5'UTR": "ttgg",
+        "COVID19 E FWD Envelope": "aacc", "COVID19 E REV Envelope": "ggtt",
+    })
+    assert set(prm.parse_primers(fasta)) == {"COVID19_UTR", "COVID19_E"}
+
+
+@pytest.mark.parametrize("header, name", [
+    ("RHINO/ENTERO Rh1 FWD 5'UTR", "RHINO_ENTERO_Rh1"),
+    ("A(H3) HA FWD", "A_H3_HA"),
+    ("A(H3)_fwd", "A_H3"),
+    ("FluA_H1pdm-169.v2_fwd", "FluA_H1pdm-169.v2"),
+])
+def test_primer_role_safe_assay_names(header, name):
+    assert prm.primer_role(header.split()[0], header) == (name, "fwd")
 
 
 def test_parse_primers_uppercases(tmp_path):
@@ -247,40 +266,45 @@ def test_write_primer_queries_expands_degenerate(tmp_path):
 # --------------------------------------------------------------------------- #
 
 def test_analyse_alignment_perfect():
-    assert align.analyse_alignment("10M", "10") == ([], 0, 10)
+    assert align.analyse_alignment("10M", "10") == ([], 0, 10, [])
 
 
 def test_analyse_alignment_leading_mismatch():
-    assert align.analyse_alignment("10M", "0A9") == ([0], 0, 10)
+    assert align.analyse_alignment("10M", "0A9") == ([0], 0, 10, [])
 
 
 def test_analyse_alignment_trailing_mismatch():
-    assert align.analyse_alignment("10M", "9A0") == ([9], 0, 10)
+    assert align.analyse_alignment("10M", "9A0") == ([9], 0, 10, [])
 
 
 def test_analyse_alignment_multiple_mismatches():
-    assert align.analyse_alignment("10M", "2A2A4") == ([2, 5], 0, 10)
+    assert align.analyse_alignment("10M", "2A2A4") == ([2, 5], 0, 10, [])
 
 
 def test_analyse_alignment_insertion():
     # 5M2I3M: read positions 5,6 inserted (no ref); ref span 8; indel size 2
-    assert align.analyse_alignment("5M2I3M", "8") == ([], 2, 8)
+    assert align.analyse_alignment("5M2I3M", "8") == ([], 2, 8, [])
 
 
 def test_analyse_alignment_deletion():
     # 5M2D5M: 2 ref bases deleted; ref span 12; no mismatches
-    assert align.analyse_alignment("5M2D5M", "5^AC5") == ([], 2, 12)
+    assert align.analyse_alignment("5M2D5M", "5^AC5") == ([], 2, 12, [])
 
 
 def test_analyse_alignment_mismatch_after_insertion():
     # read pos 2 mismatch; insertion of 2 read bases must not shift the MD walk
-    assert align.analyse_alignment("4M2I4M", "2A5") == ([2], 2, 8)
+    assert align.analyse_alignment("4M2I4M", "2A5") == ([2], 2, 8, [])
 
 
 def test_analyse_alignment_mismatch_after_deletion():
     # mismatch sits after a 2bp deletion; the deleted ref columns consume no
     # read base, so 4 matches + 1 match before the mismatch => read position 5
-    assert align.analyse_alignment("4M2D6M", "4^AC1G4") == ([5], 2, 12)
+    assert align.analyse_alignment("4M2D6M", "4^AC1G4") == ([5], 2, 12, [])
+
+
+def test_analyse_alignment_reference_n_kept_apart():
+    # an N in the reference is reported separately from true mismatches
+    assert align.analyse_alignment("10M", "2A3N3") == ([2], 0, 10, [6])
 
 
 # --------------------------------------------------------------------------- #
@@ -306,10 +330,10 @@ def _sam(qname, flag, rname, pos, md, cigar="10M", seq="ACGTACGTAC"):
     ])
 
 
-def _score(tmp_path, sam_rows, primers=PRIMERS, id_map=ID_MAP, meta=META):
+def _score(tmp_path, sam_rows, primers=PRIMERS, id_map=ID_MAP, meta=META, skip_ref_n=False):
     sam = tmp_path / "b.sam"
     sam.write_text("@HD\tVN:1.0\n" + "".join(r + "\n" for r in sam_rows))
-    hits = align.parse_sam_hits(sam, id_map, primers)
+    hits = align.parse_sam_hits(sam, id_map, skip_ref_n=skip_ref_n)
     amplicons = scoring.best_amplicons(hits, primers, meta, max_amplicon=1000)
     return scoring.score_genomes(amplicons, primers, meta)
 
@@ -420,6 +444,27 @@ def test_score_reverse_strand_5prime_flip(tmp_path):
     [r] = _score(tmp_path, [FWD_OK, PROBE_OK, _sam("amp__rev__0", FLAG_REV, "g1.1", 200, "9G0")])
     assert r["rev_risk"] == "low"
     assert r["rev_mismatches"] == 1
+
+
+@pytest.mark.parametrize("skip_ref_n, risk, mismatches", [(False, "high", 1), (True, "low", 0)])
+def test_score_reference_n(tmp_path, skip_ref_n, risk, mismatches):
+    # N in the reference at the fwd primer's 3' end
+    fwd_n = _sam("amp__fwd__0", FLAG_FWD, "g1.1", 100, "9N0")
+    [r] = _score(tmp_path, [fwd_n, PROBE_OK, REV_OK], skip_ref_n=skip_ref_n)
+    assert (r["fwd_risk"], r["fwd_mismatches"]) == (risk, mismatches)
+    assert "ref_n" not in r
+
+
+def test_report_ref_n(caplog):
+    caplog.set_level("INFO", logger="primersweep")
+    amplicons = {("g1", "amp"): {"ref_n": 2}, ("g2", "amp"): {"ref_n": 0},
+                 ("g3", "amp"): {"ref_n": 1}}
+    cli.report_ref_n(amplicons, skip_ref_n=False)
+    assert "amp: in 2 genome(s) the oligos bind over N bases" in caplog.text
+    assert "WARNING" in caplog.text
+    caplog.clear()
+    cli.report_ref_n(amplicons, skip_ref_n=True)
+    assert "amp: ignored N bases in the reference under the oligos in 2 genome(s)" in caplog.text
 
 
 def test_score_aggregate_mismatches_moderate(tmp_path):
@@ -632,10 +677,6 @@ def test_subsample_all_genomes():
 # Integration: real bowtie2 against synthetic genomes
 # --------------------------------------------------------------------------- #
 
-def _revcomp(seq):
-    return seq[::-1].translate(str.maketrans("ACGT", "TGCA"))
-
-
 @pytest.mark.skipif(shutil.which("bowtie2") is None, reason="bowtie2 not installed")
 def test_bowtie2_integration(tmp_path):
     rng = random.Random(0)
@@ -644,13 +685,13 @@ def test_bowtie2_integration(tmp_path):
     primers = {"amp": {"fwd": fwd, "rev": rev, "probe": probe}}
 
     def genome(f):
-        return rand(100) + f + rand(80) + probe + rand(80) + _revcomp(rev) + rand(100)
+        return rand(100) + f + rand(80) + probe + rand(80) + utils.revcomp(rev) + rand(100)
 
     # g2 carries a 3'-terminal mismatch in the fwd site; g3 has the target
     # reverse-complemented; g4 lacks the target entirely
     fwd_3p = fwd[:-1] + {"A": "C", "C": "G", "G": "T", "T": "A"}[fwd[-1]]
     seqs = {"g1.1": genome(fwd), "g2.1": genome(fwd_3p),
-            "g3.1": _revcomp(genome(fwd)), "g4.1": rand(400)}
+            "g3.1": utils.revcomp(genome(fwd)), "g4.1": rand(400)}
     fna = tmp_path / "genomes.fna"
     fna.write_text("".join(f">{k}\n{v}\n" for k, v in seqs.items()))
     meta = {k: {"genome_id": k, "date": "", "segment": ""} for k in seqs}
@@ -659,7 +700,7 @@ def test_bowtie2_integration(tmp_path):
     id_map = align.write_primer_queries(primers, tmp_path / "q.fasta", max_variants_warn=1024)
     align.run_bowtie2(tmp_path / "q.fasta", tmp_path / "idx", tmp_path / "out.sam",
                       score_min=SCORE_MIN, threads=1)
-    hits = align.parse_sam_hits(tmp_path / "out.sam", id_map, primers)
+    hits = align.parse_sam_hits(tmp_path / "out.sam", id_map)
     amplicons = scoring.best_amplicons(hits, primers, meta, max_amplicon=1000)
     rows = {r["genome_id"]: r for r in scoring.score_genomes(amplicons, primers, meta)}
 
@@ -680,7 +721,7 @@ def test_bowtie2_integration(tmp_path):
 def test_score_not_assessable_without_locus(tmp_path):
     sam = tmp_path / "b.sam"
     sam.write_text("")
-    hits = align.parse_sam_hits(sam, ID_MAP, PRIMERS)
+    hits = align.parse_sam_hits(sam, ID_MAP)
     amplicons = scoring.best_amplicons(hits, PRIMERS, META, max_amplicon=1000)
     [r] = scoring.score_genomes(amplicons, PRIMERS, META,
                                 locus_covered=set())
@@ -727,7 +768,7 @@ def test_locus_check_integration(tmp_path):
     fwd, probe, rev = rand(22), rand(24), rand(22)
     primers = {"amp": {"fwd": fwd, "rev": rev, "probe": probe}}
     left, mid1, mid2, right = rand(300), rand(80), rand(80), rand(300)
-    target = left + fwd + mid1 + probe + mid2 + _revcomp(rev) + right
+    target = left + fwd + mid1 + probe + mid2 + utils.revcomp(rev) + right
 
     def mutate(seq, every=3):
         return "".join({"A": "C", "C": "G", "G": "T", "T": "A"}[b] if i % every == 0 else b
@@ -737,7 +778,7 @@ def test_locus_check_integration(tmp_path):
         # isolate 1: segment 7 carries a clean target, plus an unrelated segment
         "i1s7.1": target, "i1s4.1": rand(600),
         # isolate 2: locus sequenced but both primer sites destroyed
-        "i2s7.1": left + mutate(fwd) + mid1 + probe + mid2 + mutate(_revcomp(rev)) + right,
+        "i2s7.1": left + mutate(fwd) + mid1 + probe + mid2 + mutate(utils.revcomp(rev)) + right,
         # isolate 3: only segment 4 sequenced
         "i3s4.1": rand(600),
         # isolate 4: partial segment 7 that stops inside the amplicon
@@ -751,7 +792,7 @@ def test_locus_check_integration(tmp_path):
     id_map = align.write_primer_queries(primers, tmp_path / "q.fasta", max_variants_warn=1024)
     align.run_bowtie2(tmp_path / "q.fasta", tmp_path / "idx", tmp_path / "out.sam",
                       score_min=SCORE_MIN, threads=1)
-    hits = align.parse_sam_hits(tmp_path / "out.sam", id_map, primers)
+    hits = align.parse_sam_hits(tmp_path / "out.sam", id_map)
     amplicons = scoring.best_amplicons(hits, primers, meta, max_amplicon=1000)
     query_map = locus.write_locus_queries(amplicons, fna, tmp_path / "loci.fasta",
                                           flank=50, max_reps=50)
@@ -800,8 +841,8 @@ def test_risk_table_excludes_not_assessable():
 def _patch_pipeline(monkeypatch, tmp_path):
     seen = {}
 
-    def fake_download(taxon_id, updated_since, all_genomes, workdir, host, seed, **_):
-        seen.update(workdir=workdir, updated_since=updated_since, host=host, seed=seed)
+    def fake_download(taxon_id, released_after, all_genomes, workdir, host, seed, **_):
+        seen.update(workdir=workdir, released_after=released_after, host=host, seed=seed)
         return {"g1.1": {"genome_id": "g1.1", "date": "2021-01-01", "segment": ""}}, workdir / "g.fna"
 
     monkeypatch.setattr(cli, "download_genomes", fake_download)
@@ -820,11 +861,11 @@ def test_main_end_to_end(monkeypatch, tmp_path):
 
     result = CliRunner().invoke(cli.main, [
         str(fasta), "12345", "-o", str(output),
-        "--updated-since", "2020-01-01", "--seed", "3",
+        "--released-after", "2020-01-01", "--seed", "3",
     ])
 
     assert result.exit_code == 0, result.output
-    assert seen["updated_since"] == "2020-01-01"
+    assert seen["released_after"] == "2020-01-01"
     assert seen["host"] == "human"
     assert seen["seed"] == 3
     assert not seen["workdir"].exists()        # temp dir removed
@@ -845,12 +886,13 @@ def test_main_keeps_workdir(monkeypatch, tmp_path):
     ])
     assert result.exit_code == 0, result.output
     assert seen["workdir"] == workdir
+    assert seen["seed"] == 0                   # fixed default seed
     assert workdir.exists()
 
 
 def test_main_rejects_bad_date(tmp_path):
     fasta = _write_fasta(tmp_path / "p.fasta", {"amp_fwd": "ACGT", "amp_rev": "ACGT"})
-    result = CliRunner().invoke(cli.main, [str(fasta), "1", "--updated-since", "last week"])
+    result = CliRunner().invoke(cli.main, [str(fasta), "1", "--released-after", "last week"])
     assert result.exit_code != 0
 
 
@@ -860,3 +902,13 @@ def test_main_no_primers_exits(tmp_path):
     result = CliRunner().invoke(cli.main, [str(empty), "12345"])
     assert result.exit_code != 0
     assert "No primers" in result.output
+
+
+def test_main_warns_when_pair_never_amplifies(monkeypatch, tmp_path, caplog):
+    fasta = _write_fasta(tmp_path / "primers.fasta", {
+        "amp_fwd": "ACGTACGTAC", "amp_rev": "TTTTGGGGAA",
+    })
+    _patch_pipeline(monkeypatch, tmp_path)
+    result = CliRunner().invoke(cli.main, [str(fasta), "12345", "-o", str(tmp_path / "r.tsv")])
+    assert result.exit_code == 0, result.output
+    assert "amp: no genome forms an amplicon" in caplog.text

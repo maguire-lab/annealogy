@@ -112,13 +112,15 @@ def evaluate_pair(pair: dict[str, str],
 
     if result["amplicon_too_large"] or "high" in risks:
         overall = "high"
-    elif "moderate" in risks or substitutions >= 3:
-        # >=3 mismatches in aggregate across the assay's target regions
+    elif substitutions >= 3:
+        # >=3 mismatches in aggregate across the assay's target regions (this
+        # includes any single oligo that is moderate risk on its own)
         overall = "moderate"
     else:
         overall = "low"
     result["overall_risk"] = overall
     result["edits"] = sum(h.edits for h in chosen.values() if h is not None)
+    result["ref_n"] = sum(h.ref_n for h in chosen.values() if h is not None)
     return result
 
 
@@ -194,7 +196,7 @@ def score_genomes(
 
             best = amplicons.get((genome_id, pair_id))
             if best is not None:
-                row.update({k: v for k, v in best.items() if k != "edits"})
+                row.update({k: v for k, v in best.items() if k not in ("edits", "ref_n")})
             elif locus_covered is None or \
                     any((acc, pair_id) in locus_covered for acc in accs):
                 row["overall_risk"] = "no_match"

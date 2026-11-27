@@ -29,7 +29,7 @@ since 2020, keeping downloads for reuse:
 
 ```sh
 pixi run primersweep primers/flu_a.fasta 11320 \
-    --updated-since 2020-01-01 --workdir cache/flu_a -o results/flu_a.tsv
+    --released-after 2020-01-01 --workdir cache/flu_a -o results/flu_a.tsv
 ```
 
 `primers/targets.tsv` lists the bundled primer files with their NCBI taxon IDs.
@@ -45,16 +45,20 @@ Each record is one oligo. Oligos are grouped into assays by name, and the role
 >amp_fwd        (also _F, _fw, _forward; _rev, _R, _rv, _reverse; _probe, _P, _prb)
 ```
 
-or from a word in the description:
+or from a word in the description (FWD/forward, REV/reverse, Probe/prb), in
+which case the words before it name the assay:
 
 ```
->FluA 15plex FWD Matrix(M) WHO/CDC
+>FluA 15plex FWD Matrix(M) WHO/CDC        (assay FluA_15plex)
 gaccratcctgtcacctctgac
 >FluA 15plex REV Matrix(M) WHO/CDC
 agggcattytggacaaakcgtcta
 >FluA 15plex Probe Matrix(M) WHO/CDC
 tgcagtcctcgctcactgggcacg
 ```
+
+Spaces and other characters that aren't letters, digits, `.` or `-` in assay
+names are replaced by `_`.
 
 Every assay needs a forward and a reverse primer; the probe is optional. IUPAC
 degenerate bases are supported: each primer is expanded to all concrete
@@ -64,16 +68,17 @@ variants and the best-matching variant is used at each site.
 
 | Option | Default | Description |
 |---|---|---|
-| `-u, --updated-since YYYY-MM-DD` | | Only genomes released on or after this date |
+| `-r, --released-after YYYY-MM-DD` | | Only genomes released on or after this date |
 | `-a, --all-genomes` | off | Don't subsample large taxa |
 | `-n, --subsample-threshold` | 1000 | Subsample when a taxon has more genomes than this |
 | `-f, --subsample-fraction` | 0.1 | Fraction of genomes kept when subsampling |
-| `-s, --seed` | | Random seed for subsampling and tree genome selection |
+| `-s, --seed` | 0 | Random seed for subsampling and tree genome selection; keep it fixed to reuse a workdir |
 | `-H, --host` | human | Host the viruses were isolated from |
 | `-w, --workdir DIR` | temp dir | Keep and reuse the genome list, downloads, index and alignments |
 | `-o, --output` | `primersweep_results.tsv` | Results TSV; also the prefix for other outputs |
 | `-b, --download-batch-size` | 5000 | Accessions per `datasets download` request |
 | `-m, --score-min` | `L,-0.6,-1.5` | bowtie2 `--score-min`; lower admits more divergent binding sites |
+| `-N, --skip-ref-n` | off | Don't count reference N bases under an oligo as mismatches |
 | `-L, --max-amplicon` | 1000 | Amplicons longer than this (bp) are high risk |
 | `-V, --max-variants-warn` | 1024 | Warn when a degenerate primer expands to more variants |
 | `-F, --locus-flank` | 50 | Flank (bp) around amplicons used in the locus check |
@@ -105,6 +110,10 @@ variants and the best-matching variant is used at each site.
      either end)
    - **moderate**: ≥3 mismatches
    - **low**: otherwise
+
+   bowtie2 stores every ambiguous reference base as N. An N under an oligo
+   counts as a mismatch, and a warning reports how many genomes this affects
+   per assay. With `--skip-ref-n` they are ignored instead.
 
    A genome's overall risk is high if any oligo is high risk, the probe does
    not bind within the amplicon, or the amplicon exceeds `--max-amplicon`. It

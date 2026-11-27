@@ -1,5 +1,6 @@
 """Command-line interface: runs the full primersweep pipeline."""
 
+import collections
 import logging
 import os
 import shutil
@@ -15,16 +16,30 @@ from primersweep.align import (build_bowtie2_index, parse_sam_hits, run_bowtie2,
 from primersweep.download import download_genomes
 from primersweep.locus import parse_locus_hits, run_bowtie2_local, write_locus_queries
 from primersweep.primers import PrimerError, parse_primers
-from primersweep.scoring import best_amplicons, score_genomes
+from primersweep.scoring import NOT_ASSESSABLE, best_amplicons, score_genomes
 from primersweep.summary import summarise_results
 from primersweep.utils import logger
+
+
+def report_ref_n(amplicons: dict[tuple[str, str], dict], skip_ref_n: bool) -> None:
+    """Log, per assay, how many genomes' oligo sites lie over reference Ns."""
+    counts = collections.Counter(pair_id for (_, pair_id), amp in amplicons.items()
+                                 if amp["ref_n"])
+    for pair_id, n in sorted(counts.items()):
+        if skip_ref_n:
+            logger.info(f"{pair_id}: ignored N bases in the reference under the "
+                        f"oligos in {n} genome(s).")
+        else:
+            logger.warning(f"{pair_id}: in {n} genome(s) the oligos bind over N "
+                           f"bases in the reference, which are counted as "
+                           f"mismatches; use --skip-ref-n to ignore them.")
 
 
 @click.command(context_settings={"help_option_names": ["-h", "--help"]})
 @click.argument("primers_fasta", type=click.Path(exists=True, path_type=Path))
 @click.argument("taxon_id")
 @click.option(
-    "-u", "--updated-since", default=None, type=click.DateTime(formats=["%Y-%m-%d"]),
+    "-r", "--released-after", default=None, type=click.DateTime(formats=["%Y-%m-%d"]),
     help="Only include genomes released on or after this date (YYYY-MM-DD).",
 )
 @click.option(
@@ -50,8 +65,10 @@ from primersweep.utils import logger
     help="Host species the viruses were isolated from.",
 )
 @click.option(
-    "-s", "--seed", default=None, type=int,
-    help="Random seed for reproducible subsampling.",
+    "-s", "--seed", default=0, show_default=True, type=int,
+    help="Random seed for subsampling and tree genome selection. A fixed seed "
+         "selects the same genomes each run, so a --workdir's downloads and "
+         "index are reused.",
 )
 @click.option(
     "-w", "--workdir", default=None, type=click.Path(file_okay=False, path_type=Path),
@@ -73,7 +90,13 @@ from primersweep.utils import logger
          "mismatches/indels (reported as high risk rather than no_match).",
 )
 @click.option(
-    "-L", "--max-amplicon", default=2000, show_default=True, type=click.IntRange(min=1),
+    "-N", "--skip-ref-n", is_flag=True, default=False,
+    help="Don't count oligo bases opposite an N (or other ambiguous base) in "
+         "the reference genome as mismatches. By default they are counted, "
+         "and a warning reports how many genomes this affects.",
+)
+@click.option(
+    "-L", "--max-amplicon", default=1000, show_default=True, type=click.IntRange(min=1),
     help="Amplicons longer than this (bp) are high risk.",
 )
 @click.option(
@@ -118,16 +141,17 @@ from primersweep.utils import logger
 def main(
     primers_fasta: Path,
     taxon_id: str,
-    updated_since,
+    released_after,
     all_genomes: bool,
     subsample_threshold: int,
     subsample_fraction: float,
     download_batch_size: int,
     host: str,
-    seed: Optional[int],
+    seed: int,
     workdir: Optional[Path],
     output: Path,
     score_min: str,
+    skip_ref_n: bool,
     max_amplicon: int,
     max_variants_warn: int,
     locus_flank: int,
@@ -167,7 +191,7 @@ def main(
     try:
         metadata, genomes_fna = download_genomes(
             taxon_id,
-            updated_since.strftime("%Y-%m-%d") if updated_since else None,
+            released_after.strftime("%Y-%m-%d") if released_after else None,
             all_genomes, workdir, host, seed,
             subsample_threshold=subsample_threshold,
             subsample_fraction=subsample_fraction,
@@ -177,7 +201,9 @@ def main(
         logger.info(f"Downloaded {len(metadata)} sequences from {n_genomes} genomes.")
 
         index_prefix = workdir / f"{genomes_fna.stem}_idx"
-        if any(Path(f"{index_prefix}.1.{ext}").exists() for ext in ("bt2", "bt2l")):
+        # .rev.1 is the last file bowtie2-build writes, so an interrupted build
+        # is not mistaken for a complete one
+        if any(Path(f"{index_prefix}.rev.1.{ext}").exists() for ext in ("bt2", "bt2l")):
             logger.info("Using cached bowtie2 index.")
         else:
             logger.info("Building bowtie2 index...")
@@ -190,8 +216,15 @@ def main(
         logger.info("Aligning primers...")
         run_bowtie2(query_fasta, index_prefix, sam_out,
                     score_min=score_min, threads=threads)
-        hits = parse_sam_hits(sam_out, id_map, primers)
+        hits = parse_sam_hits(sam_out, id_map, skip_ref_n=skip_ref_n)
         amplicons = best_amplicons(hits, primers, metadata, max_amplicon=max_amplicon)
+        report_ref_n(amplicons, skip_ref_n)
+        for pair_id in primers.keys() - {p for _, p in amplicons}:
+            # the locus check needs an amplicon from some genome as a reference
+            logger.warning(f"{pair_id}: no genome forms an amplicon, so the target "
+                           f"locus cannot be located and every genome is reported "
+                           f"{NOT_ASSESSABLE}. The assay likely fails on this taxon; "
+                           f"check the primer sequences and taxon ID.")
 
         locus_covered: set[tuple[str, str]] = set()
         if amplicons:

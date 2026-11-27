@@ -15,7 +15,7 @@ from primersweep.utils import cache_key, logger, run_cmd
 
 def fetch_virus_metadata(taxon_id: str,
                          host: str,
-                         updated_since: Optional[str],
+                         released_after: Optional[str],
                          cache_dir: Optional[Path] = None) -> dict[str, dict]:
     """
     Fetch per-sequence metadata for all virus genomes of `taxon_id` from a given
@@ -30,7 +30,7 @@ def fetch_virus_metadata(taxon_id: str,
     """
     cache = None
     if cache_dir is not None:
-        cache = cache_dir / f"summary_{cache_key(taxon_id, host, updated_since)}.jsonl"
+        cache = cache_dir / f"summary_{cache_key(taxon_id, host, released_after)}.jsonl"
 
     if cache is not None and cache.exists():
         logger.info(f"Using cached genome list {cache}")
@@ -38,8 +38,8 @@ def fetch_virus_metadata(taxon_id: str,
     else:
         cmd = ["datasets", "summary", "virus", "genome", "taxon", str(taxon_id),
                "--host", host, "--as-json-lines"]
-        if updated_since:
-            cmd += ["--released-after", updated_since]
+        if released_after:
+            cmd += ["--released-after", released_after]
         logger.info(f"Fetching virus genome list for taxon {taxon_id} (host: {host})...")
         stdout = run_cmd(cmd).stdout
         if cache is not None:
@@ -142,7 +142,7 @@ def subtype_hint(description: str) -> str:
 
 
 def download_genomes(taxon_id: str,
-                     updated_since: Optional[str],
+                     released_after: Optional[str],
                      all_genomes: bool,
                      workdir: Path,
                      host: str,
@@ -154,14 +154,14 @@ def download_genomes(taxon_id: str,
     """
     Download genomes of `taxon_id` isolated from `host` into `workdir`.
 
-    Optionally only genomes released on/after `updated_since`. If more than
+    Optionally only genomes released on/after `released_after`. If more than
     `subsample_threshold` genomes exist, a random `subsample_fraction` of them
     is used unless `all_genomes`. A previous download of the same accessions
     in `workdir` is reused.
 
     Returns (accession -> metadata for downloaded sequences, genomes FASTA).
     """
-    metadata = fetch_virus_metadata(taxon_id, host, updated_since, workdir)
+    metadata = fetch_virus_metadata(taxon_id, host, released_after, workdir)
     if not metadata:
         logger.error(f"No virus genomes found for taxon {taxon_id} (host: {host}).")
         sys.exit(1)

@@ -55,7 +55,7 @@ def _toy_df():
              "b1": "high", "b2": "no_match", "b3": "high", "b4": "low"}
     return pd.DataFrame([{
         "pair_id": "p", "genome_id": g, "overall_risk": r, "subtype": "H3N2",
-        "collection_date": "2024-01", "year": 2024,
+        "collection_date": "2024-01", "year": 2024, "amplicon_too_large": False,
         "fwd_risk": "high" if r == "high" else "low", "rev_risk": "low", "probe_risk": "low",
     } for g, r in risks.items()])
 
@@ -131,7 +131,7 @@ def test_poor_clades_splits_mixed_clade():
              "c1": "low", "c2": "low", "c3": "low"}
     df = pd.DataFrame([{
         "pair_id": "p", "genome_id": g, "overall_risk": r, "subtype": "",
-        "collection_date": "2024", "year": 2024,
+        "collection_date": "2024", "year": 2024, "amplicon_too_large": False,
         "fwd_risk": "high" if r == "high" else "low", "rev_risk": "low", "probe_risk": "low",
     } for g, r in risks.items()])
     [clade] = lineage.poor_clades(tree, df, min_clade=3, poor_coverage=50)
@@ -145,3 +145,20 @@ def test_poor_clades_attributes_aggregate_mismatches():
     df.loc[df["genome_id"].str.startswith("b"), ["overall_risk", "fwd_risk"]] = ["moderate", "low"]
     [c] = lineage.poor_clades(_toy_tree(), df, min_clade=3, poor_coverage=50)
     assert c["main_failure"] == "aggregate mismatches (4)"
+
+
+def test_poor_clades_attributes_probe_not_binding():
+    # the probe never binds inside the amplicon: high risk, blamed on the probe
+    df = _toy_df()
+    b = df["genome_id"].str.startswith("b")
+    df.loc[b, ["overall_risk", "fwd_risk", "probe_risk"]] = ["high", "low", "no_match"]
+    [c] = lineage.poor_clades(_toy_tree(), df, min_clade=3, poor_coverage=50)
+    assert c["main_failure"] == "probe (4)"
+
+
+def test_poor_clades_attributes_large_amplicon():
+    df = _toy_df()
+    b = df["genome_id"].str.startswith("b")
+    df.loc[b, ["overall_risk", "fwd_risk", "amplicon_too_large"]] = ["high", "low", True]
+    [c] = lineage.poor_clades(_toy_tree(), df, min_clade=3, poor_coverage=50)
+    assert c["main_failure"] == "amplicon too large (4)"

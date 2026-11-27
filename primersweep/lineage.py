@@ -8,13 +8,14 @@ import subprocess
 from pathlib import Path
 from typing import Optional
 
+import click
 import pandas as pd
 from Bio import Phylo, SeqIO
 
-from primersweep.plotting import plot_tree, safe_name
+from primersweep.plotting import plot_tree
 from primersweep.scoring import NOT_ASSESSABLE, RISK_LEVELS
 from primersweep.summary import wilson_interval
-from primersweep.utils import logger
+from primersweep.utils import logger, safe_name
 
 
 def find_mashtree() -> Optional[str]:
@@ -124,18 +125,22 @@ def poor_clades(tree, pair_df: pd.DataFrame, min_clade: int,
             continue
         if low / n * 100 < poor_coverage and not good_below:
             rows = info.loc[info.index.intersection(tips[id(clade)])]
-            found.append(_describe_clade(clade, rows, low, n, len(found) + 1))
+            found.append(_describe_clade(rows, low, n, len(found) + 1))
         else:
             stack.extend(reversed(clade.clades))
     return found
 
 
-def _describe_clade(clade, rows: pd.DataFrame, low: int, n: int, idx: int) -> dict:
+def _describe_clade(rows: pd.DataFrame, low: int, n: int, idx: int) -> dict:
     ci_lo, ci_hi = wilson_interval(low, n)
     failing = collections.Counter()
+    amplified = rows["overall_risk"] != "no_match"
     for role in ("fwd", "rev", "probe"):
-        failing[role] = int(rows[f"{role}_risk"].isin(["high", "moderate"]).sum())
-    failing["no amplification"] = int((rows["overall_risk"] == "no_match").sum())
+        # an oligo's no_match within an amplicon means the probe does not bind
+        failing[role] = int((amplified & rows[f"{role}_risk"]
+                             .isin(["high", "moderate", "no_match"])).sum())
+    failing["no amplification"] = int((~amplified).sum())
+    failing["amplicon too large"] = int(rows["amplicon_too_large"].sum())
     # moderate overall risk can come from >=3 mismatches summed across oligos,
     # each of which is individually low risk
     all_low = (rows[[f"{r}_risk" for r in ("fwd", "rev", "probe")]]
@@ -144,7 +149,6 @@ def _describe_clade(clade, rows: pd.DataFrame, low: int, n: int, idx: int) -> di
     subtypes = collections.Counter(s for s in rows["subtype"] if s)
     years = rows["year"].dropna()
     recent = rows.sort_values("collection_date", ascending=False).index[:3]
-    clade.name = f"C{idx}"
     return {
         "clade": f"C{idx}",
         "assessable": n,
@@ -198,11 +202,11 @@ def lineage_tree(df: pd.DataFrame, metadata: dict[str, dict], genomes_fna: Path,
         report = pd.DataFrame([{k: v for k, v in c.items() if k != "_tips"}
                                for c in clades])
         if clades:
-            print(f"\n=== {pair_id}: clades with coverage < {poor_coverage:g}% "
-                  f"(>= {min_clade} genomes, tree of {len(keep)}) ===")
-            print(report.drop(columns="examples").to_string(index=False))
+            click.echo(f"\n=== {pair_id}: clades with coverage < {poor_coverage:g}% "
+                       f"(>= {min_clade} genomes, tree of {len(keep)}) ===")
+            click.echo(report.drop(columns="examples").to_string(index=False))
         else:
-            print(f"\n=== {pair_id}: no clades with coverage < {poor_coverage:g}% ===")
+            click.echo(f"\n=== {pair_id}: no clades with coverage < {poor_coverage:g}% ===")
         report.to_csv(f"{prefix}_{name}_poor_clades.tsv", sep="\t", index=False)
         path = Path(f"{prefix}_{name}_tree.png")
         plot_tree(tree, pair_id, pair_df, clades, path)

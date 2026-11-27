@@ -78,14 +78,16 @@ def run_bowtie2(
     ])
 
 
-def analyse_alignment(cigar: str, md: str) -> tuple[list[int], int, int]:
+def analyse_alignment(cigar: str, md: str) -> tuple[list[int], int, int, list[int]]:
     """
     Combine a SAM CIGAR and MD tag into:
 
     * mismatch positions (0-based) along the aligned read in forward-reference
       orientation,
-    * the number of inserted/deleted bases (indel size), and
-    * the reference span (bases of reference consumed by the alignment).
+    * the number of inserted/deleted bases (indel size),
+    * the reference span (bases of reference consumed by the alignment), and
+    * read positions opposite an N in the reference (bowtie2 stores every
+      ambiguous reference base as N), kept apart from the mismatches.
 
     Insertions consume read but not reference (skipped by MD); deletions consume
     reference but not read (appear as ``^bases`` in MD). The MD walk therefore
@@ -115,20 +117,21 @@ def analyse_alignment(cigar: str, md: str) -> tuple[list[int], int, int]:
             read_pos += length
 
     positions: list[int] = []
+    ref_n: list[int] = []
     col = 0
     for num, deletion, mismatch in _MD_RE.findall(md):
         if num:
             col += int(num)
         elif deletion:
             col += len(deletion) - 1  # number of deleted reference bases
-        elif mismatch:
+        elif mismatch:  # the reference base
             if 0 <= col < len(aligned_read_pos):
                 rp = aligned_read_pos[col]
                 if rp is not None:
-                    positions.append(rp)
+                    (ref_n if mismatch in "Nn" else positions).append(rp)
             col += 1
 
-    return sorted(positions), indel_bases, ref_len
+    return sorted(positions), indel_bases, ref_len, sorted(ref_n)
 
 
 @dataclass
@@ -139,6 +142,7 @@ class Hit:
     end: int
     mm_positions: list[int] = field(default_factory=list)  # primer 5'->3'
     indel_bases: int = 0
+    ref_n: int = 0  # oligo bases opposite an N in the reference
 
     @property
     def edits(self) -> int:
@@ -148,13 +152,16 @@ class Hit:
 def parse_sam_hits(
     sam_out: Path,
     id_map: dict[str, tuple[str, str]],
-    primers: dict[str, dict[str, str]],
+    *,
+    skip_ref_n: bool = False,
 ) -> dict[tuple[str, str], dict[str, list[Hit]]]:
     """
     Parse bowtie2 SAM into (accession, pair_id) -> role -> binding sites.
 
-    Degenerate variants of one primer hitting the same site are collapsed to
-    the variant with the fewest edits.
+    Oligo bases opposite an N in the reference count as mismatches unless
+    `skip_ref_n`; either way they are tallied in `Hit.ref_n`. Degenerate
+    variants of one primer hitting the same site are collapsed to the variant
+    with the fewest edits.
     """
     sites: dict[tuple[str, str, str, str, int], Hit] = {}
 
@@ -174,13 +181,15 @@ def parse_sam_hits(
             pair_id, role = id_map[qid]
             acc = parts[2]
             pos = int(parts[3])  # 1-based leftmost reference position
-            primer_len = len(primers[pair_id][role])
+            primer_len = len(parts[9])  # SEQ: the whole primer (end-to-end)
             reverse = bool(flag & SAM_FLAG_REVERSE)
 
             md = next(
                 (tag[5:] for tag in parts[11:] if tag.startswith("MD:Z:")), ""
             )
-            positions, indel_bases, ref_len = analyse_alignment(parts[5], md)
+            positions, indel_bases, ref_len, ref_n = analyse_alignment(parts[5], md)
+            if not skip_ref_n:
+                positions = sorted(positions + ref_n)
 
             # MD/CIGAR run along the forward-strand alignment; map back to primer
             # 5'->3' coordinates (reverse-strand hits are flipped).
@@ -188,7 +197,7 @@ def parse_sam_hits(
                 positions = sorted(primer_len - 1 - p for p in positions)
 
             hit = Hit("-" if reverse else "+", pos, pos + ref_len - 1,
-                      positions, indel_bases)
+                      positions, indel_bases, len(ref_n))
             key = (acc, pair_id, role, hit.strand, hit.start)
             if key not in sites or hit.edits < sites[key].edits:
                 sites[key] = hit

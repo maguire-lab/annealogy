@@ -1,7 +1,7 @@
 FluA 15plex FWD Matrix(M) WHO/CDC       gaccratcctgtcacctctgac  1
 FluA 15plex REV Matrix(M) WHO/CDC       agggcattytggacaaakcgtcta        3
 FluA 15plex Probe Matrix(M) WHO/CDC     tgcagtcctcgctcactgggcacg        1
-FluB 15plex FED Matrix(M) CDC   tcctcaaytcactcttcgagcg  0
+FluB 15plex FWD Matrix(M) CDC   tcctcaaytcactcttcgagcg  0
 FluB 15plex REV Matrix(M) CDC   cggtgctcttgaccaaattgg   1
 FluB 15plex Probe Matrix(M) CDC ccaattcgagcagctgaaactgcggtg     0
 COVID19 UTR FWD 5'UTR   gttgcagccgatcatcagc     1

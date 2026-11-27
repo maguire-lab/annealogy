@@ -2,6 +2,7 @@
 
 import hashlib
 import logging
+import re
 import shlex
 import subprocess
 import sys
@@ -17,6 +18,12 @@ def run_cmd(cmd: list[str], check: bool = True) -> subprocess.CompletedProcess:
         logger.error(result.stderr)
         sys.exit(1)
     return result
+
+
+def safe_name(name: str) -> str:
+    """`name` with each run of characters other than letters, digits, '.' and
+    '-' (spaces, slashes, brackets, ...) replaced by a single '_'."""
+    return re.sub(r"[^A-Za-z0-9.-]+", "_", name).strip("_")
 
 
 def cache_key(*parts) -> str:

@@ -17,6 +17,7 @@ from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 from primersweep.scoring import NOT_ASSESSABLE, RISK_LEVELS  # noqa: E402
 from primersweep.summary import risk_table  # noqa: E402
+from primersweep.utils import safe_name  # noqa: E402
 
 # Chart chrome and ink
 SURFACE = "#fcfcfb"
@@ -70,10 +71,6 @@ def _year_axis(ax, years) -> None:
     step = 1 if hi - lo <= 12 else (2 if hi - lo <= 24 else 5)
     ax.set_xticks(range(lo - lo % step, hi + 1, step))
     ax.set_xlim(lo - 0.7, hi + 0.7)
-
-
-def safe_name(pair_id: str) -> str:
-    return "".join(c if c.isalnum() or c in "-_." else "_" for c in pair_id)
 
 
 # --------------------------------------------------------------------------- #
@@ -257,15 +254,15 @@ def plot_tree(tree, pair_id: str, pair_df: pd.DataFrame, clades: list[dict],
                s=6, c=[color(t) for t in terminals], linewidths=0, zorder=3)
 
     col_w = max_x * 0.035
-    strips = [("Year", lambda r: YEAR_CMAP(norm(r["year"])) if pd.notna(r["year"]) else SURFACE)]
-    if top_sub:
-        strips.append(("Subtype", lambda r: sub_colors.get(r["subtype"], OTHER)
-                       if r["subtype"] else SURFACE))
     years = info["year"].dropna().astype(float)
     # clip the colour range to the bulk of the data; a few historical isolates
     # would otherwise flatten every recent year to the same dark step
     norm = (Normalize(years.quantile(0.02), years.quantile(0.98), clip=True)
             if len(years) else Normalize(0, 1))
+    strips = [("Year", lambda r: YEAR_CMAP(norm(r["year"])) if pd.notna(r["year"]) else SURFACE)]
+    if top_sub:
+        strips.append(("Subtype", lambda r: sub_colors.get(r["subtype"], OTHER)
+                       if r["subtype"] else SURFACE))
 
     x0 = max_x * 1.03
     for j, (label, color_of) in enumerate(strips):

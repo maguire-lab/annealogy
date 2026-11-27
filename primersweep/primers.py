@@ -6,6 +6,8 @@ from pathlib import Path
 
 from Bio import SeqIO
 
+from primersweep.utils import safe_name
+
 IUPAC: dict[str, set[str]] = {
     "A": {"A"}, "C": {"C"}, "G": {"G"}, "T": {"T"}, "U": {"T"},
     "R": {"A", "G"}, "Y": {"C", "T"}, "S": {"G", "C"}, "W": {"A", "T"},
@@ -35,15 +37,18 @@ def primer_role(record_id: str, description: str) -> tuple[str, str]:
     """
     Determine (pair_id, role) of a primer from its FASTA header.
 
-    Either the ID ends in a role suffix (``amp_fwd``, ``amp_R``) or the first
-    word of the description after the ID names the role (``>amp 15plex FWD``).
+    Either the ID ends in a role suffix (``amp_fwd``, ``amp_R``) or a later
+    word of the description names the role, and the words before it name the
+    assay (``>FluA 15plex FWD Matrix(M)`` -> ``FluA_15plex``). Assay names are
+    passed through `safe_name`, as they become read and file names.
     """
     m = _ID_ROLE_RE.fullmatch(record_id)
     if m and m.group(2).lower() in ID_ROLE_ALIASES:
-        return m.group(1), ID_ROLE_ALIASES[m.group(2).lower()]
-    for word in description.split()[1:]:
+        return safe_name(m.group(1)), ID_ROLE_ALIASES[m.group(2).lower()]
+    words = description.split()
+    for i, word in enumerate(words[1:], start=1):
         if word.lower() in DESC_ROLE_ALIASES:
-            return record_id, DESC_ROLE_ALIASES[word.lower()]
+            return safe_name(" ".join(words[:i])), DESC_ROLE_ALIASES[word.lower()]
     raise PrimerError(f"Cannot determine role (fwd/rev/probe) of primer "
                       f"'{description}'")
 
