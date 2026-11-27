@@ -3,7 +3,6 @@ authors = ["Finlay Maguire <finlaymaguire@pm.me>"]
 channels = ["conda-forge", "bioconda"]
 name = "annealogy"
 platforms = ["linux-64"]
-version = "0.1.0"
 license = "GPL-3.0-or-later"
 license-file = "LICENSE"
 

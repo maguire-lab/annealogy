@@ -11,6 +11,7 @@ from typing import Optional
 
 import click
 
+from annealogy import __version__
 from annealogy.align import (build_bowtie2_index, parse_sam_hits, run_bowtie2,
                                write_primer_queries)
 from annealogy.download import download_genomes
@@ -36,6 +37,7 @@ def report_ref_n(amplicons: dict[tuple[str, str], dict], skip_ref_n: bool) -> No
 
 
 @click.command(context_settings={"help_option_names": ["-h", "--help"]})
+@click.version_option(__version__, "--version", prog_name="annealogy")
 @click.argument("primers_fasta", type=click.Path(exists=True, path_type=Path))
 @click.argument("taxon_id")
 @click.option(

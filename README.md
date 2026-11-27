@@ -1,5 +1,7 @@
 # annealogy
 
+[![Tests](https://github.com/maguire-lab/annealogy/actions/workflows/tests.yml/badge.svg)](https://github.com/maguire-lab/annealogy/actions/workflows/tests.yml)
+
 Evaluate how well PCR primer/probe sets cover the publicly available genomes of
 a viral taxon. annealogy downloads the genomes from NCBI, aligns every oligo
 against them, classifies primer-template mismatches by risk, and reports coverage
@@ -7,7 +9,26 @@ overall, by collection year, and by lineage.
 
 ## Installation
 
-Dependencies are managed with [pixi](https://pixi.sh):
+<!---
+From PyPI:
+
+```sh
+pip install annealogy
+```
+
+pip doesn't install the external tools: annealogy also needs
+[bowtie2](https://github.com/BenLangmead/bowtie2) and NCBI
+[datasets](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/command-line-tools/download-and-install/)
+on your `PATH`, and optionally [mashtree](https://github.com/lskatz/mashtree)
+for the lineage tree. Bioconda installs bowtie2 and datasets for you
+(once the recipe in `recipes/annealogy` is accepted):
+
+```sh
+conda install -c conda-forge -c bioconda annealogy
+```
+--->
+
+For development, dependencies are managed with [pixi](https://pixi.sh):
 
 ```sh
 pixi install
@@ -15,8 +36,9 @@ pixi install
 
 mashtree (used for the lineage tree) lives in a separate `tree` environment
 because its dependencies conflict with Python 3.14. The `annealogy` and `test`
-tasks install it and point to it via `$MASHTREE` automatically. If mashtree is
-not found, the lineage tree step is skipped.
+tasks install it and point to it via `$MASHTREE` automatically. Outside pixi,
+set `$MASHTREE` to the mashtree executable or put it on your `PATH`. If
+mashtree is not found, the lineage tree step is skipped.
 
 ## Usage
 
@@ -34,7 +56,8 @@ pixi run annealogy primers/flu_a.fasta 11320 \
 
 `primers/targets.tsv` lists the bundled primer files with their NCBI taxon IDs.
 
-Outside of pixi, run the package directly with `python -m annealogy`.
+When installed with pip or conda, run `annealogy` directly (or
+`python -m annealogy`).
 
 ### Primer FASTA
 
@@ -144,6 +167,27 @@ With `-o results/flu_a.tsv`:
 
 Coverage and temporal summary tables are also printed to stdout.
 
+## Example
+
+The PIV3 HN assay in `primers/piv3.fasta`, evaluated against all 4,143 human
+parainfluenza virus 3 genomes in NCBI Virus (downloaded September 2026):
+
+```sh
+pixi run annealogy primers/piv3.fasta 11216 --all-genomes --seed 42 -o results/piv3_all.tsv
+```
+
+Of the 3,345 genomes that span the target locus, 72.5% (95% CI 70.9-74.0%)
+are low risk. Coverage dips in 2021 and 2023, and the per-oligo panel shows
+that the probe accounts for nearly all high-risk binding:
+
+![PIV3 HN coverage by collection year](https://raw.githubusercontent.com/maguire-lab/annealogy/main/docs/piv3_temporal.png)
+
+The failures cluster by lineage. Five clades of at least 10 genomes have
+coverage below 50%, from 0% to 36%, and in each one the probe is the main
+failure:
+
+![PIV3 HN lineage tree coloured by PCR risk](https://raw.githubusercontent.com/maguire-lab/annealogy/main/docs/piv3_tree.png)
+
 ## Package layout
 
 | Module | Contents |
@@ -166,7 +210,8 @@ pixi run test
 ```
 
 The bowtie2 and mashtree integration tests are skipped if those tools aren't
-available.
+available. GitHub Actions runs the tests on every push and pull request
+(`.github/workflows/tests.yml`).
 
 | Path | Contents |
 |---|---|

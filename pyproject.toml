@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "annealogy"
+dynamic = ["version"]
+description = "Evaluate PCR primer and probe coverage across the public genomes of a viral taxon"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "Finlay Maguire", email = "finlaymaguire@pm.me" }]
+requires-python = ">=3.11"
+# bowtie2 and NCBI datasets (and optionally mashtree) are also required but
+# aren't on PyPI; see the README
+dependencies = [
+    "biopython>=1.87",
+    "click>=8.4.1",
+    "matplotlib>=3.11.2",
+    "pandas>=3.0.3",
+]
+keywords = ["PCR", "primers", "qPCR", "virus", "genomics", "bioinformatics"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+[project.scripts]
+annealogy = "annealogy.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/maguire-lab/annealogy"
+Issues = "https://github.com/maguire-lab/annealogy/issues"
+Changelog = "https://github.com/maguire-lab/annealogy/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "annealogy/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["annealogy"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/annealogy", "/tests", "/primers", "/recipes", "/README.md", "/CHANGELOG.md", "/pytest.ini"]

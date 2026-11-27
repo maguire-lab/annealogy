@@ -1,0 +1,56 @@
+{% set name = "annealogy" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://pypi.org/packages/source/{{ name[0] }}/{{ name }}/{{ name }}-{{ version }}.tar.gz
+  sha256: ADD_ONCE_IN_PYPI
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vvv
+  entry_points:
+    - annealogy = annealogy.cli:main
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x") }}
+
+requirements:
+  host:
+    - python >=3.11
+    - pip
+    - hatchling
+  run:
+    - python >=3.11
+    - biopython >=1.87
+    - click >=8.4.1
+    - matplotlib-base >=3.11.2
+    - pandas >=3.0.3
+    - bowtie2 >=2.5.5
+    - ncbi-datasets-cli >=18.28.0
+    # mashtree (lineage trees) is optional and not listed: its zlib pin
+    # conflicts with recent Python. Install it in its own environment and
+    # point $MASHTREE at it.
+
+test:
+  imports:
+    - annealogy
+  commands:
+    - annealogy --help
+    - annealogy --version
+
+about:
+  home: https://github.com/maguire-lab/annealogy
+  dev_url: https://github.com/maguire-lab/annealogy
+  doc_url: https://github.com/maguire-lab/annealogy/blob/main/README.md
+  license: GPL-3.0-or-later
+  license_family: GPL3
+  license_file: LICENSE
+  summary: Evaluate PCR primer and probe coverage across the public genomes of a viral taxon.
+
+extra:
+  recipe-maintainers:
+    - fmaguire
