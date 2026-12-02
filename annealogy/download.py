@@ -1,18 +1,26 @@
 """Fetch virus genome metadata and sequences with NCBI datasets."""
 
 import datetime
+import http.client
 import json
 import math
+import os
 import random
 import re
 import shutil
 import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional, TypeVar
 
 from annealogy.utils import cache_key, logger, run_cmd
+
+T = TypeVar("T")
 
 
 @dataclass
@@ -44,10 +52,156 @@ def _taxon_name(rec: dict, taxon_id: str) -> Optional[str]:
     return None
 
 
+# --------------------------------------------------------------------------- #
+# Influenza: select records by subtype and segment
+#
+# NCBI no longer files new influenza records under subtype or strain taxa:
+# they sit directly under the species (e.g. Influenza A virus, 11320), with
+# the subtype only in the GenBank /serotype qualifier, which `datasets` does
+# not report. Influenza genome lists are therefore built from an Entrez
+# search of the nucleotide database, then summarised with `datasets` like
+# any other taxon.
+# --------------------------------------------------------------------------- #
+
+EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+ORTHOMYXOVIRIDAE = 11308
+EFETCH_PAGE = 10_000  # most accessions efetch returns per request
+EUTILS_RETRIES = 3
+_ACCESSION_RE = re.compile(r"[A-Z]+_?\d+\.\d+")
+
+
+def influenza_query(taxon_id: str, subtype: Optional[str], segments: list[str],
+                    released_after: Optional[str] = None) -> str:
+    """
+    Entrez nucleotide query for the influenza records of `taxon_id` with the
+    given subtype (e.g. H1N1) and segment numbers. Records are matched on their
+    /serotype qualifier or, for older records, the subtype's taxon. Restricting
+    to Orthomyxoviridae keeps the query to influenza whatever the taxon.
+    `released_after` (YYYY-MM-DD) only narrows the search: `datasets` applies
+    the exact release-date filter.
+    """
+    taxon = f"txid{taxon_id}" if str(taxon_id).isdigit() else f'"{taxon_id}"'
+    terms = [f"{taxon}[Organism:exp]", f"txid{ORTHOMYXOVIRIDAE}[Organism:exp]"]
+    if subtype:
+        terms.append(f'("serotype {subtype}"[Text Word] OR '
+                     f'"{subtype} subtype"[Organism:exp])')
+    if segments:
+        terms.append("(" + " OR ".join(f'"segment {s}"[Text Word]' for s in segments) + ")")
+    if released_after:
+        terms.append(f"{released_after.replace('-', '/')}:3000[PDAT]")
+    return " AND ".join(terms)
+
+
+def _filter_desc(subtype: Optional[str], segments: tuple[str, ...]) -> str:
+    """e.g. 'subtype H1N1, segment 4/6', for log messages."""
+    parts = ([f"subtype {subtype}"] if subtype else []) + \
+        ([f"segment {'/'.join(segments)}"] if segments else [])
+    return ", ".join(parts)
+
+
+def _eutils(endpoint: str, params: dict, parse: Callable[[str], Optional[T]]) -> T:
+    """
+    POST an E-utilities request within NCBI's rate limit (3 requests/s, or
+    10/s with an API key in $NCBI_API_KEY) and `parse` the response. Failed
+    requests, and responses `parse` rejects by returning None (NCBI can send
+    an error page as a success), are retried.
+    """
+    params = {"tool": "annealogy", **params}
+    api_key = os.environ.get("NCBI_API_KEY")
+    if api_key:
+        params["api_key"] = api_key
+    data = urllib.parse.urlencode(params).encode()
+    for attempt in range(EUTILS_RETRIES + 1):
+        time.sleep(0.11 if api_key else 0.34)
+        try:
+            with urllib.request.urlopen(f"{EUTILS}/{endpoint}", data=data,
+                                        timeout=300) as resp:
+                result = parse(resp.read().decode())
+            if result is not None:
+                return result
+            problem = "invalid response"
+        except (OSError, http.client.HTTPException) as e:
+            problem = str(e)
+        if attempt == EUTILS_RETRIES:
+            logger.error(f"NCBI E-utilities {endpoint} request failed: {problem}")
+            sys.exit(1)
+        logger.warning(f"NCBI E-utilities {endpoint} request failed ({problem}); retrying...")
+        time.sleep(2 ** attempt)
+    raise AssertionError("unreachable")
+
+
+def _parse_esearch(text: str) -> Optional[dict]:
+    try:
+        return json.loads(text)["esearchresult"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return None
+
+
+def _parse_accessions(text: str) -> Optional[list[str]]:
+    accessions = text.split()
+    if accessions and all(_ACCESSION_RE.fullmatch(acc) for acc in accessions):
+        return accessions
+    return None
+
+
+def entrez_accessions(query: str) -> list[str]:
+    """Accessions (with version) of the nucleotide records matching `query`."""
+    result = _eutils("esearch.fcgi", {"db": "nuccore", "term": query, "usehistory": "y",
+                                      "retmax": 0, "retmode": "json"}, _parse_esearch)
+    if "ERROR" in result:
+        logger.error(f"NCBI rejected the query {query!r}: {result['ERROR']}")
+        sys.exit(1)
+    count = int(result["count"])
+    logger.info(f"{count} nucleotide records match {query}")
+
+    accessions: list[str] = []
+    for start in range(0, count, EFETCH_PAGE):
+        logger.info(f"Listing accessions {start + 1}-{min(start + EFETCH_PAGE, count)} "
+                    f"of {count}...")
+        accessions += _eutils("efetch.fcgi", {
+            "db": "nuccore", "query_key": result["querykey"], "WebEnv": result["webenv"],
+            "rettype": "acc", "retmode": "text", "retstart": start, "retmax": EFETCH_PAGE,
+        }, _parse_accessions)
+    return list(dict.fromkeys(accessions))
+
+
+def summarise_accessions(accessions: list[str], host: str,
+                         released_after: Optional[str], *, batch_size: int) -> str:
+    """`datasets summary virus genome` JSON lines for `accessions` from `host`,
+    `batch_size` per request. Host lineages, which are never used, are dropped
+    to keep large lists small."""
+    out = []
+    n_batches = math.ceil(len(accessions) / batch_size)
+    with tempfile.TemporaryDirectory(prefix="annealogy_") as tmp:
+        acc_file = Path(tmp) / "accessions.txt"
+        for i in range(0, len(accessions), batch_size):
+            acc_file.write_text("\n".join(accessions[i:i + batch_size]) + "\n")
+            logger.info(f"Fetching genome metadata, batch {i // batch_size + 1}/{n_batches}...")
+            cmd = ["datasets", "summary", "virus", "genome", "accession",
+                   "--inputfile", str(acc_file), "--host", host, "--as-json-lines"]
+            if released_after:
+                cmd += ["--released-after", released_after]
+            for line in run_cmd(cmd).stdout.splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    out.append(line)  # reported when parsed
+                    continue
+                (rec.get("host") or {}).pop("lineage", None)
+                out.append(json.dumps(rec, separators=(",", ":")))
+    return "".join(line + "\n" for line in out)
+
+
 def fetch_virus_metadata(taxon_id: str,
                          host: str,
                          released_after: Optional[str],
-                         cache_dir: Optional[Path] = None) -> tuple[dict[str, dict], str, str]:
+                         cache_dir: Optional[Path] = None,
+                         *,
+                         subtype: Optional[str] = None,
+                         segments: tuple[str, ...] = (),
+                         batch_size: int = 5000) -> tuple[dict[str, dict], str, str]:
     """
     Fetch per-sequence metadata for all virus genomes of `taxon_id` from a given
     host via `datasets summary virus genome`.
@@ -59,25 +213,44 @@ def fetch_virus_metadata(taxon_id: str,
     so coverage is evaluated per genome rather than per segment; unsegmented
     sequences are their own genome.
 
+    For influenza, `subtype` (e.g. H1N1) and `segments` (e.g. ("4",)) restrict
+    the list to those records, found by an Entrez search (see
+    `influenza_query`) and summarised `batch_size` accessions at a time.
+
     The raw summary is cached in `cache_dir` (large taxa take many minutes),
     with the date it was fetched alongside in a .date file.
     """
+    influenza = bool(subtype or segments)
     cache = None
     if cache_dir is not None:
-        cache = cache_dir / f"summary_{cache_key(taxon_id, host, released_after)}.jsonl"
+        # plain taxa keep the key they had before influenza filters existed
+        parts = (taxon_id, host, released_after) + ((subtype, *segments) if influenza else ())
+        cache = cache_dir / f"summary_{cache_key(*parts)}.jsonl"
 
     if cache is not None and cache.exists():
         list_date = _list_date(cache)
         logger.info(f"Using cached genome list {cache} (downloaded {list_date})")
         lines = cache.read_text().splitlines()
     else:
-        cmd = ["datasets", "summary", "virus", "genome", "taxon", str(taxon_id),
-               "--host", host, "--as-json-lines"]
-        if released_after:
-            cmd += ["--released-after", released_after]
-        logger.info(f"Fetching virus genome list for taxon {taxon_id} (host: {host})...")
-        stdout = run_cmd(cmd).stdout
         list_date = datetime.date.today().isoformat()
+        if influenza:
+            logger.info(f"Searching NCBI for influenza records of taxon {taxon_id} "
+                        f"({_filter_desc(subtype, segments)})...")
+            accessions = entrez_accessions(
+                influenza_query(taxon_id, subtype, list(segments), released_after))
+            stdout = summarise_accessions(accessions, host, released_after,
+                                          batch_size=batch_size) if accessions else ""
+            # Entrez can list records NCBI Virus doesn't have yet (or from other hosts)
+            logger.info(f"{len(stdout.splitlines())} of {len(accessions)} records are in NCBI "
+                        f"Virus from host {host}"
+                        f"{f' released from {released_after}' if released_after else ''}.")
+        else:
+            cmd = ["datasets", "summary", "virus", "genome", "taxon", str(taxon_id),
+                   "--host", host, "--as-json-lines"]
+            if released_after:
+                cmd += ["--released-after", released_after]
+            logger.info(f"Fetching virus genome list for taxon {taxon_id} (host: {host})...")
+            stdout = run_cmd(cmd).stdout
         if cache is not None:
             cache.write_text(stdout)
             cache.with_suffix(".date").write_text(list_date + "\n")
@@ -98,6 +271,8 @@ def fetch_virus_metadata(taxon_id: str,
         if not acc:
             continue
         segment = rec.get("segment") or ""
+        if segments and segment not in segments:
+            continue  # the text search can match a segment mentioned elsewhere
         isolate = rec.get("isolate") or {}
         name = isolate.get("name") or ""
         metadata[acc] = {
@@ -182,6 +357,22 @@ def subtype_hint(description: str) -> str:
     return m.group(1) if m else ""
 
 
+def influenza_label(taxon_name: str, subtype: Optional[str], segments: tuple[str, ...]) -> str:
+    """Name of the genome set for reports, e.g. 'Influenza A virus H1N1 (segment 4)'."""
+    label = f"{taxon_name} {subtype}" if subtype and subtype not in taxon_name else taxon_name
+    if segments:
+        label += f" (segment{'s' if len(segments) > 1 else ''} {', '.join(segments)})"
+    return label
+
+
+def collected_on_or_after(collection_date: str, cutoff: str) -> bool:
+    """Whether a collection date (YYYY, YYYY-MM or YYYY-MM-DD) is on or after
+    `cutoff` (YYYY-MM-DD). A year or month counts from its first day, so it
+    passes only if all of it is on or after `cutoff`; no date never passes."""
+    m = re.match(r"(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?", collection_date or "")
+    return bool(m) and f"{m[1]}-{m[2] or '01'}-{m[3] or '01'}" >= cutoff
+
+
 def download_genomes(taxon_id: str,
                      released_after: Optional[str],
                      all_genomes: bool,
@@ -191,20 +382,48 @@ def download_genomes(taxon_id: str,
                      *,
                      subsample_threshold: int,
                      subsample_fraction: float,
-                     batch_size: int) -> GenomeSet:
+                     batch_size: int,
+                     subtype: Optional[str] = None,
+                     segments: tuple[str, ...] = (),
+                     collected_after: Optional[str] = None) -> GenomeSet:
     """
     Download genomes of `taxon_id` isolated from `host` into `workdir`.
 
-    Optionally only genomes released on/after `released_after`. If more than
+    Optionally only genomes released on/after `released_after` or collected
+    on/after `collected_after`, and for influenza only those of `subtype` and
+    only `segments`. If more than
     `subsample_threshold` genomes exist, a random `subsample_fraction` of them
     is used unless `all_genomes`. A previous download of the same accessions
     in `workdir` is reused.
     """
-    metadata, taxon_name, list_date = fetch_virus_metadata(taxon_id, host, released_after,
-                                                           workdir)
+    segments = tuple(sorted(set(map(str, segments)), key=int))
+    metadata, taxon_name, list_date = fetch_virus_metadata(
+        taxon_id, host, released_after, workdir,
+        subtype=subtype, segments=segments, batch_size=batch_size)
     if not metadata:
-        logger.error(f"No virus genomes found for taxon {taxon_id} (host: {host}).")
+        if subtype or segments:
+            logger.error(f"No influenza genomes found for taxon {taxon_id} (host: {host}, "
+                         f"{_filter_desc(subtype, segments)}). "
+                         f"--subtype and --segment only apply to influenza.")
+        else:
+            logger.error(f"No virus genomes found for taxon {taxon_id} (host: {host}).")
         sys.exit(1)
+    if collected_after:
+        n_all = len({m["genome_id"] for m in metadata.values()})
+        metadata = {acc: m for acc, m in metadata.items()
+                    if collected_on_or_after(m["collection_date"], collected_after)}
+        n_kept = len({m["genome_id"] for m in metadata.values()})
+        logger.info(f"{n_kept} of {n_all} genomes were collected on or after "
+                    f"{collected_after} (genomes with no collection date, or only a "
+                    f"year or month that starts before it, are excluded).")
+        if not metadata:
+            logger.error(f"No genomes of taxon {taxon_id} were collected on or after "
+                         f"{collected_after}.")
+            sys.exit(1)
+    if subtype and taxon_name.endswith(" subtype"):
+        logger.warning(f"Taxon {taxon_id} ({taxon_name}) is a subtype taxon, under which "
+                       f"NCBI no longer files new records. Use the species taxon "
+                       f"(e.g. 11320, Influenza A virus) with --subtype to include them.")
 
     sampled = subsample_genomes(metadata, all_genomes, seed,
                                 threshold=subsample_threshold,
@@ -224,6 +443,14 @@ def download_genomes(taxon_id: str,
         logger.warning(f"{len(missing)} accessions were not returned by NCBI "
                        f"and are excluded.")
     for acc, meta in metadata.items():
-        meta["subtype"] = subtype_hint(headers.get(acc, ""))
+        meta["subtype"] = subtype_hint(headers.get(acc, "")) or subtype or ""
     downloaded = {acc: m for acc, m in metadata.items() if acc in headers}
+    if subtype:
+        # the /serotype search is a text match, so check the record names agree
+        other = {acc for acc, m in downloaded.items() if m["subtype"] != subtype}
+        if other:
+            logger.warning(f"{len(other)} sequences are named as a subtype other than "
+                           f"{subtype} and are excluded.")
+            downloaded = {acc: m for acc, m in downloaded.items() if acc not in other}
+    taxon_name = influenza_label(taxon_name, subtype, segments)
     return GenomeSet(downloaded, genomes_fna, taxon_name, subsampled, list_date)

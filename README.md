@@ -56,6 +56,28 @@ pixi run annealogy primers/flu_a.fasta 11320 \
 
 `primers/targets.tsv` lists the bundled primer files with their NCBI taxon IDs.
 
+### Influenza
+
+NCBI no longer files new influenza records under subtype or strain taxa. They
+sit directly under the species (Influenza A virus, 11320), and the subtype is
+only in each record's `/serotype` qualifier. A subtype taxon such as H1N1
+(114727) therefore misses most genomes, including nearly all recent ones. To
+select influenza genomes by subtype, pass the species taxon with `--subtype`.
+For example, to evaluate the bundled A(H1N1)pdm09 HA assays against H1N1
+viruses collected since the 2009 pandemic (see [Example](#example)):
+
+```sh
+pixi run annealogy primers/flu_a_h1pdm.fasta 11320 --subtype H1N1 --segment 4 \
+    --collected-after 2009-01-01 --workdir cache/flu_h1pdm -o results/flu_h1pdm.tsv
+```
+
+`--segment` (repeatable) keeps only the segments the assays target, e.g. 4
+for HA, 6 for NA and 7 for M, which cuts the download up to eightfold. It works
+with or without `--subtype`, for influenza A or B. With either option, the
+genome list comes from an Entrez search of NCBI's nucleotide database (see
+Method). Setting `$NCBI_API_KEY` to an NCBI API key (from your NCBI account
+settings) makes the search faster.
+
 When installed with pip or conda, run `annealogy` directly (or
 `python -m annealogy`).
 
@@ -92,14 +114,17 @@ variants and the best-matching variant is used at each site.
 | Option | Default | Description |
 |---|---|---|
 | `-r, --released-after YYYY-MM-DD` | | Only genomes released on or after this date |
+| `-C, --collected-after YYYY-MM-DD` | | Only genomes collected on or after this date; those with no collection date, or dated only to a year or month that starts before it, are excluded |
 | `-a, --all-genomes` | off | Don't subsample large taxa |
 | `-n, --subsample-threshold` | 1000 | Subsample when a taxon has more genomes than this |
 | `-f, --subsample-fraction` | 0.1 | Fraction of genomes kept when subsampling |
 | `-s, --seed` | 0 | Random seed for subsampling and tree genome selection; keep it fixed to reuse a workdir |
 | `-H, --host` | human | Host the viruses were isolated from |
+| `-S, --subtype` | | Influenza A only: only genomes of this subtype, e.g. H1N1 (use with taxon 11320) |
+| `-g, --segment` | | Influenza only: only this segment (1-8); repeat for several |
 | `-w, --workdir DIR` | temp dir | Keep and reuse the genome list, downloads, index and alignments |
 | `-o, --output` | `annealogy_results.tsv` | Results TSV; also the prefix for other outputs |
-| `-b, --download-batch-size` | 5000 | Accessions per `datasets download` request |
+| `-b, --download-batch-size` | 5000 | Accessions per `datasets` request |
 | `-m, --score-min` | `L,-0.6,-1.5` | bowtie2 `--score-min`; lower admits more divergent binding sites |
 | `-N, --skip-ref-n` | off | Don't count reference N bases under an oligo as mismatches |
 | `-L, --max-amplicon` | 1000 | Amplicons longer than this (bp) are high risk |
@@ -120,6 +145,15 @@ variants and the best-matching variant is used at each site.
    from the given host. Segments of a segmented virus (e.g. influenza) are
    grouped by isolate so that each genome is evaluated as a whole. Large taxa
    are randomly subsampled by genome. Sequences are then downloaded in batches.
+
+   With `--subtype` or `--segment`, the list instead starts from an Entrez
+   search of the nucleotide database for influenza records of the taxon whose
+   `/serotype` qualifier is the subtype (or that are filed under the subtype's
+   taxon), and whose `/segment` qualifier is one of the segments. The matching
+   accessions are summarised with `datasets`, which applies the host and
+   release-date filters. Records that Entrez lists but NCBI Virus doesn't yet
+   have are left out. Sequences whose FASTA header names a different subtype
+   are excluded after download.
 2. **Align.** Every oligo variant is aligned with bowtie2 in end-to-end mode,
    reporting all hits (`-a`). End-to-end alignment scores 3' mismatches rather
    than clipping them, and gapped alignment catches indels.

@@ -1,5 +1,6 @@
 fasta	taxon_id	virus	assays
 flu_a.fasta	11320	Influenza A virus	FluA_M,FluA_H1pdm_CDC,FluA_H1pdm_169,FluA_H3_CDC,FluA_H3_revised,FluA_H3_266,FluA_H3_666,FluA_H3h_1070,FluA_N2h_1150
+flu_a_h1pdm.fasta	11320	Influenza A(H1N1)pdm09 (with --subtype H1N1 --segment 4)	FluA_H1pdm_CDC,FluA_H1pdm_169
 flu_b.fasta	11520	Influenza B virus	FluB_M
 rsv_a.fasta	208893	Human respiratory syncytial virus A	RSVA_N
 rsv_b.fasta	208895	Human respiratory syncytial virus B	RSVB_N

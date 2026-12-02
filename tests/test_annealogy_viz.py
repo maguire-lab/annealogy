@@ -59,6 +59,14 @@ def test_genome_set_label(fraction, released_after, label):
     assert plotting.genome_set_label(fraction, released_after, "2026-11-27") == label
 
 
+def test_genome_set_label_collected_after():
+    assert plotting.genome_set_label(None, None, "2026-11-27", "2009-01-01") == \
+        "from all available collected from 2009-01-01, up to 2026-11-27"
+    assert plotting.genome_set_label(0.1, "2020-01-01", "2026-11-27", "2009-01-01") == \
+        ("from a random 10% subset of all available collected from 2009-01-01, "
+         "released 2020-01-01 to 2026-11-27")
+
+
 def test_temporal_title():
     assert plotting.temporal_title("FluA", 3278, "Influenza A virus", "from all available") == \
         "FluA: PCR coverage over time (3,278 assessable Influenza A virus genomes, from all available)"

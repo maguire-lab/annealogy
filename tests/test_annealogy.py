@@ -591,7 +591,10 @@ SUMMARY = [
 ]
 
 
-def _fake_datasets(calls, summary=SUMMARY, unavailable=("GONE.1",)):
+def _fake_datasets(calls, summary=SUMMARY, unavailable=("GONE.1",), headers=None):
+    """Fake `datasets`; `headers` gives FASTA descriptions by accession."""
+    headers = headers or {}
+
     def fake_run_cmd(cmd, check=True):
         calls.append(cmd)
         if cmd[:4] == ["datasets", "summary", "virus", "genome"]:
@@ -602,7 +605,8 @@ def _fake_datasets(calls, summary=SUMMARY, unavailable=("GONE.1",)):
             zip_path = Path(cmd[cmd.index("--filename") + 1])
             with zipfile.ZipFile(zip_path, "w") as zf:
                 zf.writestr("ncbi_dataset/data/genomic.fna", "".join(
-                    f">{a} Influenza A virus (A/x/1(H3N2)) segment\nACGTACGT\n"
+                    f">{a} {headers.get(a, 'Influenza A virus (A/x/1(H3N2)) segment')}"
+                    f"\nACGTACGT\n"
                     for a in accs if a not in unavailable))
             return subprocess.CompletedProcess(cmd, 0, "", "")
         raise AssertionError(f"unexpected command: {cmd}")
@@ -686,6 +690,198 @@ def test_download_genomes_no_genomes_exits(monkeypatch, tmp_path):
     monkeypatch.setattr(download, "run_cmd", _fake_datasets([], summary=[]))
     with pytest.raises(SystemExit):
         download.download_genomes("12345", None, False, tmp_path, **DOWNLOAD_OPTS)
+
+
+# --------------------------------------------------------------------------- #
+# Influenza subtype and segment selection
+# --------------------------------------------------------------------------- #
+
+def test_influenza_query():
+    assert download.influenza_query("11320", "H1N1", ["4", "6"], "2025-01-31") == (
+        'txid11320[Organism:exp] AND txid11308[Organism:exp] AND '
+        '("serotype H1N1"[Text Word] OR "H1N1 subtype"[Organism:exp]) AND '
+        '("segment 4"[Text Word] OR "segment 6"[Text Word]) AND '
+        '2025/01/31:3000[PDAT]')
+    assert download.influenza_query("Influenza B virus", None, ["7"]) == (
+        '"Influenza B virus"[Organism:exp] AND txid11308[Organism:exp] AND '
+        '("segment 7"[Text Word])')
+
+
+class _Response:
+    def __init__(self, text):
+        self.text = text
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def read(self):
+        return self.text.encode()
+
+
+def _fake_eutils(monkeypatch, responses):
+    """Serve `responses` (text, or an exception to raise) to E-utilities
+    requests in turn; returns the decoded request parameters."""
+    import urllib.parse
+    requests = []
+
+    def urlopen(url, data, timeout):
+        requests.append((url.rsplit("/", 1)[1],
+                         dict(urllib.parse.parse_qsl(data.decode()))))
+        response = responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return _Response(response)
+
+    monkeypatch.setattr(download.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(download.time, "sleep", lambda s: None)
+    return requests
+
+
+ESEARCH = json.dumps({"esearchresult": {"count": "3", "querykey": "1", "webenv": "W"}})
+
+
+def test_entrez_accessions_pages_and_retries(monkeypatch):
+    monkeypatch.setattr(download, "EFETCH_PAGE", 2)
+    monkeypatch.delenv("NCBI_API_KEY", raising=False)
+    requests = _fake_eutils(monkeypatch, [
+        ESEARCH,
+        "PV1.1\nPV2.1\n",
+        '{"error": "API rate limit exceeded"}',     # error page: retried
+        OSError("connection reset"),               # network failure: retried
+        "PV3.1\nPV2.1\n",                          # overlapping page: deduplicated
+    ])
+    assert download.entrez_accessions("q") == ["PV1.1", "PV2.1", "PV3.1"]
+    endpoints = [e for e, _ in requests]
+    assert endpoints == ["esearch.fcgi"] + ["efetch.fcgi"] * 4
+    assert requests[0][1]["term"] == "q"
+    assert requests[0][1]["tool"] == "annealogy"
+    assert "api_key" not in requests[0][1]
+    assert [p["retstart"] for _, p in requests[1:]] == ["0", "2", "2", "2"]
+    assert all(p["WebEnv"] == "W" for _, p in requests[1:])
+
+
+def test_entrez_accessions_gives_up(monkeypatch):
+    _fake_eutils(monkeypatch, ["not json"] * (download.EUTILS_RETRIES + 1))
+    with pytest.raises(SystemExit):
+        download.entrez_accessions("q")
+
+
+def test_entrez_accessions_uses_api_key(monkeypatch):
+    monkeypatch.setenv("NCBI_API_KEY", "secret")
+    requests = _fake_eutils(monkeypatch, [json.dumps({"esearchresult": {
+        "count": "0", "querykey": "1", "webenv": "W"}})])
+    assert download.entrez_accessions("q") == []
+    assert requests[0][1]["api_key"] == "secret"
+
+
+FLU_LINEAGE = {"tax_id": 11320, "organism_name": "Influenza A virus",
+               "lineage": [{"name": "Influenza A virus", "tax_id": 11320}]}
+FLU_SUMMARY = [
+    {"accession": "H1a.1", "release_date": "2026-01-02T00:00:00Z", "segment": "4",
+     "isolate": {"name": "A/a/2025", "collection_date": "2025-12"}, "virus": FLU_LINEAGE,
+     "host": {"organism_name": "Homo sapiens", "tax_id": 9606,
+              "lineage": [{"name": "Homo sapiens", "tax_id": 9606}]}},
+    {"accession": "H1b.1", "release_date": "2026-01-02T00:00:00Z", "segment": "4",
+     "isolate": {"name": "A/b/2025"}, "virus": FLU_LINEAGE},
+    # another segment of A/b/2025 that the text search matched
+    {"accession": "H1c.1", "release_date": "2026-01-02T00:00:00Z", "segment": "7",
+     "isolate": {"name": "A/b/2025"}, "virus": FLU_LINEAGE},
+    # named as H3N2 in its FASTA header
+    {"accession": "H3.1", "release_date": "2026-01-02T00:00:00Z", "segment": "4",
+     "isolate": {"name": "A/c/2025"}, "virus": FLU_LINEAGE},
+]
+FLU_HEADERS = {
+    "H1a.1": "Influenza A virus (A/a/2025(H1N1)) segment 4",
+    "H1b.1": "Influenza A virus (A/b/2025) segment 4",      # no subtype named
+    "H3.1": "Influenza A virus (A/c/2025(H3N2)) segment 4",
+}
+
+
+def test_download_genomes_influenza(monkeypatch, tmp_path):
+    calls, queries = [], []
+    monkeypatch.setattr(download, "run_cmd",
+                        _fake_datasets(calls, FLU_SUMMARY, headers=FLU_HEADERS))
+    monkeypatch.setattr(download, "entrez_accessions",
+                        lambda q: queries.append(q) or [r["accession"] for r in FLU_SUMMARY])
+    genomes = download.download_genomes("11320", "2026-01-01", False, tmp_path,
+                                        subtype="H1N1", segments=("4",), **DOWNLOAD_OPTS)
+
+    assert queries == [download.influenza_query("11320", "H1N1", ["4"], "2026-01-01")]
+    summary_cmd = calls[0]
+    assert summary_cmd[:5] == ["datasets", "summary", "virus", "genome", "accession"]
+    assert summary_cmd[summary_cmd.index("--host") + 1] == "human"
+    assert summary_cmd[summary_cmd.index("--released-after") + 1] == "2026-01-01"
+
+    # H1c.1 is segment 7; H3.1 is named H3N2
+    assert set(genomes.metadata) == {"H1a.1", "H1b.1"}
+    assert {m["subtype"] for m in genomes.metadata.values()} == {"H1N1"}
+    assert genomes.metadata["H1a.1"]["genome_id"] == "A/a/2025"
+    assert genomes.taxon_name == "Influenza A virus H1N1 (segment 4)"
+
+    # the cached list is kept apart from the plain taxon's, without host lineages
+    [cache] = tmp_path.glob("summary_*.jsonl")
+    assert cache.name != f"summary_{utils.cache_key('11320', 'human', '2026-01-01')}.jsonl"
+    assert "lineage" not in json.loads(cache.read_text().splitlines()[0])["host"]
+
+
+def test_download_genomes_influenza_none_found(monkeypatch, tmp_path, caplog):
+    calls = []
+    monkeypatch.setattr(download, "run_cmd", _fake_datasets(calls))
+    monkeypatch.setattr(download, "entrez_accessions", lambda q: [])
+    with pytest.raises(SystemExit):
+        download.download_genomes("11216", None, False, tmp_path,
+                                  segments=("4",), **DOWNLOAD_OPTS)
+    assert calls == []                         # nothing to summarise
+    assert "only apply to influenza" in caplog.text
+
+
+def test_download_genomes_warns_on_subtype_taxon(monkeypatch, tmp_path, caplog):
+    lineage = {"tax_id": 641809, "organism_name": "Influenza A virus (A/x/2009(H1N1))",
+               "lineage": [{"name": "Influenza A virus", "tax_id": 11320},
+                           {"name": "H1N1 subtype", "tax_id": 114727}]}
+    summary = [dict(FLU_SUMMARY[0], virus=lineage)]
+    monkeypatch.setattr(download, "run_cmd",
+                        _fake_datasets([], summary, headers=FLU_HEADERS))
+    monkeypatch.setattr(download, "entrez_accessions", lambda q: ["H1a.1"])
+    genomes = download.download_genomes("114727", None, False, tmp_path,
+                                        subtype="H1N1", **DOWNLOAD_OPTS)
+    assert "is a subtype taxon" in caplog.text
+    assert genomes.taxon_name == "H1N1 subtype"
+
+
+@pytest.mark.parametrize("date, cutoff, kept", [
+    ("2009-04-15", "2009-01-01", True),
+    ("2008-12-31", "2009-01-01", False),
+    ("2009", "2009-01-01", True),               # all of 2009 is after the cutoff
+    ("2009", "2009-06-01", False),              # may be before it
+    ("2009-06", "2009-06-01", True),
+    ("2009-05", "2009-06-01", False),
+    ("", "2009-01-01", False),                  # no collection date
+])
+def test_collected_on_or_after(date, cutoff, kept):
+    assert download.collected_on_or_after(date, cutoff) is kept
+
+
+def test_download_genomes_collected_after(monkeypatch, tmp_path, caplog):
+    # CY1.1/CY2.1 (A/x/1) were collected 2018-12; MN3.1 and GONE.1 have no collection date
+    caplog.set_level("INFO", logger="annealogy")
+    monkeypatch.setattr(download, "run_cmd", _fake_datasets([]))
+    genomes = download.download_genomes("11320", None, False, tmp_path,
+                                        collected_after="2018-12-01", **DOWNLOAD_OPTS)
+    assert set(genomes.metadata) == {"CY1.1", "CY2.1"}
+    assert "1 of 3 genomes were collected on or after 2018-12-01" in caplog.text
+    with pytest.raises(SystemExit):
+        download.download_genomes("11320", None, False, tmp_path,
+                                  collected_after="2019-01-01", **DOWNLOAD_OPTS)
+
+
+def test_influenza_label():
+    assert download.influenza_label("Influenza A virus", None, ()) == "Influenza A virus"
+    assert download.influenza_label("Influenza A virus", "H3N2", ("4", "6")) == \
+        "Influenza A virus H3N2 (segments 4, 6)"
 
 
 def _meta(n, segments=1):
@@ -885,8 +1081,10 @@ def test_risk_table_excludes_not_assessable():
 def _patch_pipeline(monkeypatch, tmp_path):
     seen = {}
 
-    def fake_download(taxon_id, released_after, all_genomes, workdir, host, seed, **_):
-        seen.update(workdir=workdir, released_after=released_after, host=host, seed=seed)
+    def fake_download(taxon_id, released_after, all_genomes, workdir, host, seed, **kw):
+        seen.update(workdir=workdir, released_after=released_after, host=host, seed=seed,
+                    subtype=kw.get("subtype"), segments=kw.get("segments"),
+                    collected_after=kw.get("collected_after"))
         meta = {"g1.1": {"genome_id": "g1.1", "date": "2021-01-01", "segment": ""}}
         return download.GenomeSet(meta, workdir / "g.fna", "Test virus", False, "2026-09-23")
 
@@ -933,6 +1131,29 @@ def test_main_keeps_workdir(monkeypatch, tmp_path):
     assert seen["workdir"] == workdir
     assert seen["seed"] == 0                   # fixed default seed
     assert workdir.exists()
+
+
+def test_main_influenza_options(monkeypatch, tmp_path):
+    fasta = _write_fasta(tmp_path / "primers.fasta", {
+        "amp_fwd": "ACGTACGTAC", "amp_rev": "TTTTGGGGAA",
+    })
+    seen = _patch_pipeline(monkeypatch, tmp_path)
+    result = CliRunner().invoke(cli.main, [
+        str(fasta), "11320", "-o", str(tmp_path / "r.tsv"),
+        "--subtype", "h1n1", "--segment", "4", "-g", "6", "--collected-after", "2009-01-01",
+    ])
+    assert result.exit_code == 0, result.output
+    assert seen["subtype"] == "H1N1"
+    assert seen["segments"] == ("4", "6")
+    assert seen["collected_after"] == "2009-01-01"
+
+
+@pytest.mark.parametrize("args", [["--subtype", "H1"], ["--subtype", "B/Victoria"],
+                                  ["--segment", "9"]])
+def test_main_rejects_bad_influenza_options(tmp_path, args):
+    fasta = _write_fasta(tmp_path / "p.fasta", {"amp_fwd": "ACGT", "amp_rev": "ACGT"})
+    result = CliRunner().invoke(cli.main, [str(fasta), "11320", *args])
+    assert result.exit_code != 0
 
 
 def test_main_rejects_bad_date(tmp_path):

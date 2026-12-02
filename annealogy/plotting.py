@@ -79,14 +79,17 @@ def _year_axis(ax, years) -> None:
 # --------------------------------------------------------------------------- #
 
 def genome_set_label(subset_fraction: Optional[float], released_after: Optional[str],
-                     list_date: str) -> str:
+                     list_date: str, collected_after: Optional[str] = None) -> str:
     """
     How the genomes were chosen, for plot titles: all available when the
     genome list was downloaded on `list_date` (or those released from
-    `released_after` to then), or a random `subset_fraction` of those.
+    `released_after` to then, and/or collected from `collected_after`), or a
+    random `subset_fraction` of those.
     """
     period = (f"released {released_after} to {list_date}" if released_after
               else f"up to {list_date}")
+    if collected_after:
+        period = f"collected from {collected_after}, {period}"
     if subset_fraction:
         return f"from a random {subset_fraction * 100:g}% subset of all available {period}"
     return f"from all available {period}"

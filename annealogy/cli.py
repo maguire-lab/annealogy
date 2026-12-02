@@ -3,6 +3,7 @@
 import collections
 import logging
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -36,6 +37,15 @@ def report_ref_n(amplicons: dict[tuple[str, str], dict], skip_ref_n: bool) -> No
                            f"mismatches; use --skip-ref-n to ignore them.")
 
 
+def check_subtype(ctx, param, value: Optional[str]) -> Optional[str]:
+    """Normalise an influenza A subtype such as h1n1 to H1N1."""
+    if value is None:
+        return None
+    if not re.fullmatch(r"H\d{1,2}N\d{1,2}", value.upper()):
+        raise click.BadParameter(f"{value!r} is not an influenza A subtype such as H1N1.")
+    return value.upper()
+
+
 @click.command(context_settings={"help_option_names": ["-h", "--help"]})
 @click.version_option(__version__, "--version", prog_name="annealogy")
 @click.argument("primers_fasta", type=click.Path(exists=True, path_type=Path))
@@ -43,6 +53,12 @@ def report_ref_n(amplicons: dict[tuple[str, str], dict], skip_ref_n: bool) -> No
 @click.option(
     "-r", "--released-after", default=None, type=click.DateTime(formats=["%Y-%m-%d"]),
     help="Only include genomes released on or after this date (YYYY-MM-DD).",
+)
+@click.option(
+    "-C", "--collected-after", default=None, type=click.DateTime(formats=["%Y-%m-%d"]),
+    help="Only include genomes collected on or after this date (YYYY-MM-DD). "
+         "Genomes with no collection date are excluded, as are those dated only "
+         "to a year or month that starts before it.",
 )
 @click.option(
     "-a", "--all-genomes", is_flag=True, default=False,
@@ -60,11 +76,22 @@ def report_ref_n(amplicons: dict[tuple[str, str], dict], skip_ref_n: bool) -> No
 )
 @click.option(
     "-b", "--download-batch-size", default=5000, show_default=True, type=click.IntRange(min=1),
-    help="Accessions per `datasets download` request.",
+    help="Accessions per `datasets` request.",
 )
 @click.option(
     "-H", "--host", default="human", show_default=True,
     help="Host species the viruses were isolated from.",
+)
+@click.option(
+    "-S", "--subtype", default=None, callback=check_subtype,
+    help="Influenza A only: only genomes of this subtype (e.g. H1N1, H3N2), as "
+         "recorded in each GenBank record. Pass the species taxon (11320): NCBI "
+         "no longer files new records under subtype taxa.",
+)
+@click.option(
+    "-g", "--segment", "segments", multiple=True, type=click.IntRange(1, 8),
+    help="Influenza only: only this segment (e.g. 4 for HA, 7 for M); repeat "
+         "for several. Download just the segments the assays target.",
 )
 @click.option(
     "-s", "--seed", default=0, show_default=True, type=int,
@@ -144,11 +171,14 @@ def main(
     primers_fasta: Path,
     taxon_id: str,
     released_after,
+    collected_after,
     all_genomes: bool,
     subsample_threshold: int,
     subsample_fraction: float,
     download_batch_size: int,
     host: str,
+    subtype: Optional[str],
+    segments: tuple[int, ...],
     seed: int,
     workdir: Optional[Path],
     output: Path,
@@ -191,6 +221,7 @@ def main(
     prefix = output.with_suffix("")
 
     released_after = released_after.strftime("%Y-%m-%d") if released_after else None
+    collected_after = collected_after.strftime("%Y-%m-%d") if collected_after else None
 
     try:
         genomes = download_genomes(
@@ -198,6 +229,9 @@ def main(
             subsample_threshold=subsample_threshold,
             subsample_fraction=subsample_fraction,
             batch_size=download_batch_size,
+            subtype=subtype,
+            segments=tuple(str(s) for s in segments),
+            collected_after=collected_after,
         )
         metadata, genomes_fna = genomes.metadata, genomes.fasta
         n_genomes = len({m["genome_id"] for m in metadata.values()})
@@ -245,7 +279,7 @@ def main(
         logger.info(f"Full results written to {output}")
 
         genome_set = genome_set_label(subsample_fraction if genomes.subsampled else None,
-                                      released_after, genomes.list_date)
+                                      released_after, genomes.list_date, collected_after)
         for path in plot_temporal(df, prefix, min_n=min_year_genomes,
                                   taxon_name=genomes.taxon_name, genome_set=genome_set):
             logger.info(f"Temporal plot written to {path}")
