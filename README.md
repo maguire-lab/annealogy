@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/maguire-lab/annealogy/actions/workflows/tests.yml/badge.svg)](https://github.com/maguire-lab/annealogy/actions/workflows/tests.yml)
 
-<img src="docs/logo.webp" width="170" align="right">
+<img src="docs/logo.webp" width="300" align="right">
 
 Evaluate how well PCR primer/probe sets cover the publicly available genomes of
 a viral taxon. annealogy downloads the genomes from NCBI, aligns every oligo
