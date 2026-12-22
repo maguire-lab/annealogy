@@ -1,7 +1,8 @@
 <h1 align="center">
   <img src="docs/logo.webp" alt="annealogy logo" width="200"><br>
-  annealogy
 </h1>
+ 
+# annealogy
 
 <p align="center">
   <a href="https://github.com/maguire-lab/annealogy/actions/workflows/tests.yml"><img src="https://github.com/maguire-lab/annealogy/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
@@ -258,12 +259,3 @@ available. GitHub Actions runs the tests on every push and pull request
 | `tests/test_annealogy_viz.py` | Plot and lineage tree tests |
 | `tests/data/flua_15plex.fasta` | FluA 15plex assay in description-style FASTA |
 | `tests/data/15plex_panel.txt` | Full 15plex primer/probe panel (name, sequence, count) |
-
-## License
-
-Copyright (C) 2026 Finlay Maguire
-
-annealogy is free software: you can redistribute it and/or modify it under the
-terms of the GNU General Public License as published by the Free Software
-Foundation, either version 3 of the License, or (at your option) any later
-version. See [LICENSE](LICENSE) for the full text.
