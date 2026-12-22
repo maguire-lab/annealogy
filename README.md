@@ -1,6 +1,6 @@
 <img src="docs/logo.webp" alt="annealogy logo" width="150" align="right">
 
-# annealogy
+## annealogy
 
 [![Tests](https://github.com/maguire-lab/annealogy/actions/workflows/tests.yml/badge.svg)](https://github.com/maguire-lab/annealogy/actions/workflows/tests.yml)
 
@@ -9,7 +9,7 @@ a viral taxon. annealogy downloads the genomes from NCBI, aligns every oligo
 against them, classifies primer-template mismatches by risk, and reports coverage
 overall, by collection year, and by lineage.
 
-## Installation
+### Installation
 
 <!---
 From PyPI:
@@ -42,7 +42,7 @@ tasks install it and point to it via `$MASHTREE` automatically. Outside pixi,
 set `$MASHTREE` to the mashtree executable or put it on your `PATH`. If
 mashtree is not found, the lineage tree step is skipped.
 
-## Usage
+### Usage
 
 ```sh
 pixi run annealogy PRIMERS_FASTA TAXON_ID [OPTIONS]
@@ -58,7 +58,7 @@ pixi run annealogy primers/flu_a.fasta 11320 \
 
 `primers/targets.tsv` lists the bundled primer files with their NCBI taxon IDs.
 
-### Influenza
+#### Influenza
 
 NCBI no longer files new influenza records under subtype or strain taxa. They
 sit directly under the species (Influenza A virus, 11320), and the subtype is
@@ -83,7 +83,7 @@ settings) makes the search faster.
 When installed with pip or conda, run `annealogy` directly (or
 `python -m annealogy`).
 
-### Primer FASTA
+#### Primer FASTA
 
 Each record is one oligo. Oligos are grouped into assays by name, and the role
 (forward, reverse or probe) is taken either from an ID suffix:
@@ -111,7 +111,7 @@ Every assay needs a forward and a reverse primer; the probe is optional. IUPAC
 degenerate bases are supported: each primer is expanded to all concrete
 variants and the best-matching variant is used at each site.
 
-### Options
+#### Options
 
 | Option | Default | Description |
 |---|---|---|
@@ -141,7 +141,7 @@ variants and the best-matching variant is used at each site.
 | `-v, --verbose` | off | Debug logging |
 | `-h, --help` | | Show help and exit |
 
-## Method
+### Method
 
 1. **Download.** `datasets summary virus genome` lists the genomes of the taxon
    from the given host. Segments of a segmented virus (e.g. influenza) are
@@ -189,7 +189,7 @@ variants and the best-matching variant is used at each site.
    built with mashtree from a sample of assessable genomes. The most specific
    clades with coverage below `--poor-coverage` are reported.
 
-## Outputs
+### Outputs
 
 With `-o results/flu_a.tsv`:
 
@@ -203,7 +203,7 @@ With `-o results/flu_a.tsv`:
 
 Coverage and temporal summary tables are also printed to stdout.
 
-## Example
+### Example
 
 The PIV3 HN assay in `primers/piv3.fasta`, evaluated against all 4,143 human
 parainfluenza virus 3 genomes in NCBI Virus (downloaded September 2026):
@@ -224,22 +224,7 @@ failure:
 
 ![PIV3 HN lineage tree coloured by PCR risk](https://raw.githubusercontent.com/maguire-lab/annealogy/main/docs/piv3_tree.png)
 
-## Package layout
-
-| Module | Contents |
-|---|---|
-| `annealogy/cli.py` | Command-line interface and pipeline |
-| `annealogy/download.py` | NCBI metadata, subsampling and genome download |
-| `annealogy/primers.py` | Primer FASTA parsing and IUPAC expansion |
-| `annealogy/align.py` | bowtie2 indexing, alignment and SAM parsing |
-| `annealogy/scoring.py` | Mismatch risk, amplicon detection, per-genome scoring |
-| `annealogy/locus.py` | Target-locus coverage check |
-| `annealogy/summary.py` | Coverage statistics and text summaries |
-| `annealogy/plotting.py` | Temporal and tree figures |
-| `annealogy/lineage.py` | mashtree and poorly covered clades |
-| `annealogy/utils.py` | Shared helpers |
-
-## Tests
+### Tests
 
 ```sh
 pixi run test
@@ -248,10 +233,3 @@ pixi run test
 The bowtie2 and mashtree integration tests are skipped if those tools aren't
 available. GitHub Actions runs the tests on every push and pull request
 (`.github/workflows/tests.yml`).
-
-| Path | Contents |
-|---|---|
-| `tests/test_annealogy.py` | Parsing, alignment, scoring, locus check, download and CLI tests |
-| `tests/test_annealogy_viz.py` | Plot and lineage tree tests |
-| `tests/data/flua_15plex.fasta` | FluA 15plex assay in description-style FASTA |
-| `tests/data/15plex_panel.txt` | Full 15plex primer/probe panel (name, sequence, count) |
